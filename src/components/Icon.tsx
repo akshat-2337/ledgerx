@@ -21,6 +21,10 @@ const PATHS = {
   equal: 'M5 9h14M5 15h14',
   file: 'M7 3.5h7l4 4V20.5H7zM14 3.5v4h4',
   table: 'M4 5h16v14H4zM4 10h16M10 10v9',
+  lock: 'M6.5 11h11v9h-11zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v2',
+  arrowRight: 'M5 12h14M13 6l6 6-6 6',
+  sync: 'M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5',
+  pie: 'M11 4a8 8 0 1 0 9 9h-9zM14 3.2V10h6.8A7 7 0 0 0 14 3.2z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

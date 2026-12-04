@@ -729,6 +729,140 @@ textarea {
   opacity: 0.9;
 }
 
+/* Clickable category cards: the heading's button stretches over the whole card */
+.cat-card[data-clickable] {
+  position: relative;
+  cursor: pointer;
+}
+
+.cat-card[data-clickable]:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.cat-card[data-clickable]:has(.cat-open:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.cat-open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cat-open::after {
+  content: '';
+  position: absolute;
+  z-index: 1; /* above .cat-sub, whose opacity gives it its own stacking layer */
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cat-open:focus-visible {
+  outline: none;
+}
+
+/* ───────────── Category transactions dialog ───────────── */
+.cat-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+
+.cat-summary[data-category='food'],
+.cat-empty[data-category='food'] {
+  border-color: var(--food-line);
+}
+
+.cat-summary[data-category='travel'],
+.cat-empty[data-category='travel'] {
+  border-color: var(--travel-line);
+}
+
+.cat-summary[data-category='miscellaneous'],
+.cat-empty[data-category='miscellaneous'] {
+  border-color: var(--misc-line);
+}
+
+.cat-summary strong {
+  color: var(--ink);
+  font-family: var(--font-head);
+}
+
+.cat-tx-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.cat-tx {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  animation: rise 200ms var(--ease) both;
+}
+
+.cat-tx:last-child {
+  border-bottom: 0;
+}
+
+.cat-tx:nth-child(even) {
+  background: var(--surface-2);
+}
+
+.cat-tx-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cat-tx-title {
+  font-weight: 600;
+}
+
+.cat-tx-meta {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+
+.cat-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 32px 16px;
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.cat-empty-emoji {
+  font-size: 2.2rem;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.cat-empty-title {
+  font-family: var(--font-head);
+  font-weight: 650;
+  font-size: 1.1rem;
+}
+
 /* loading skeleton (static: no decorative motion) */
 .skeleton {
   border-radius: 10px;

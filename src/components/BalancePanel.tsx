@@ -1,4 +1,5 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { CategoryDialog } from './CategoryDialog';
 import { Icon } from './Icon';
 import { balanceState, computeTotals, monthlyCategorySpending, type BalanceState } from '../lib/calc';
 import { formatMonthLabel } from '../lib/dates';
@@ -18,10 +19,12 @@ export interface BalanceViewProps {
   spending: Record<Category, number>;
   month: string;
   currency: Currency;
+  /** When given, each category card opens that category's transactions. */
+  onOpenCategory?: (category: Category) => void;
 }
 
 /** Pure presentation: everything is derived by the caller from stored records. */
-export function BalanceView({ balancePaise, spending, month, currency }: BalanceViewProps) {
+export function BalanceView({ balancePaise, spending, month, currency, onOpenCategory }: BalanceViewProps) {
   const state = balanceState(balancePaise);
   const copy = STATE_COPY[state];
   const monthLabel = formatMonthLabel(month);
@@ -49,12 +52,19 @@ export function BalanceView({ balancePaise, spending, month, currency }: Balance
 
       <ul className="category-grid" aria-label={`Spending in ${monthLabel}`}>
         {CATEGORIES.map((c) => (
-          <li key={c} className="cat-card" data-category={c}>
+          <li key={c} className="cat-card" data-category={c} data-clickable={onOpenCategory ? true : undefined}>
             <h3 className="cat-title">
               <span className="cat-emoji" aria-hidden="true">
                 {CATEGORY_META[c].emoji}
               </span>
-              {CATEGORY_META[c].label}
+              {onOpenCategory ? (
+                <button type="button" id={`cat-open-${c}`} className="cat-open" onClick={() => onOpenCategory(c)}>
+                  {CATEGORY_META[c].label}
+                  <span className="sr-only"> — view transactions</span>
+                </button>
+              ) : (
+                CATEGORY_META[c].label
+              )}
             </h3>
             <p className="cat-amount" data-long={formatMoney(spending[c], currency).length > 12}>
               {formatMoney(spending[c], currency)}
@@ -82,6 +92,7 @@ export function BalancePanel() {
   const { status, transactions, settings, loadError, retryLoad } = useStore();
   const month = useCurrentMonth();
   const derived = useDerived(transactions, settings.openingBalancePaise, month);
+  const [openCategory, setOpenCategory] = useState<Category | null>(null);
 
   if (status === 'loading') {
     // No balance is rendered until real data is known, so a wrong figure can never flash.
@@ -117,5 +128,22 @@ export function BalancePanel() {
     );
   }
 
-  return <BalanceView balancePaise={derived.totals.balance} spending={derived.spending} month={month} currency={settings.currency} />;
+  return (
+    <>
+      <BalanceView
+        balancePaise={derived.totals.balance}
+        spending={derived.spending}
+        month={month}
+        currency={settings.currency}
+        onOpenCategory={setOpenCategory}
+      />
+      {openCategory && (
+        <CategoryDialog
+          category={openCategory}
+          onClose={() => setOpenCategory(null)}
+          fallbackFocus={() => document.getElementById(`cat-open-${openCategory}`)}
+        />
+      )}
+    </>
+  );
 }

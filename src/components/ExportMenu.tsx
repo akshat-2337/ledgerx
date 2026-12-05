@@ -51,7 +51,7 @@ export function ExportMenu() {
       const today = todayLocal();
       let blob: Blob;
       if (format === 'csv') {
-        blob = new Blob([toCsv(transactions, settings.currency)], { type: 'text/csv;charset=utf-8' });
+        blob = new Blob([toCsv(transactions, settings.currency, settings.categories)], { type: 'text/csv;charset=utf-8' });
       } else {
         const { buildWorkbook } = await import('../lib/xlsx');
         const buffer = await buildWorkbook(transactions, settings, today.slice(0, 7));

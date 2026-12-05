@@ -1,6 +1,6 @@
 import { buildExportRows, exportHeaders } from './exportData';
 import { paiseToDecimal } from './money';
-import type { Currency, Transaction } from '../types';
+import type { CategoryDef, Currency, Transaction } from '../types';
 
 /** UTF-8 byte-order mark: makes Excel read emoji and Indian-language text correctly. */
 export const UTF8_BOM = '﻿';
@@ -21,8 +21,12 @@ export function escapeCsvField(value: string): string {
 
 const line = (fields: string[]) => fields.map(escapeCsvField).join(',');
 
-export function toCsv(transactions: readonly Transaction[], currency: Currency = 'INR'): string {
-  const rows = buildExportRows(transactions).map((r) =>
+export function toCsv(
+  transactions: readonly Transaction[],
+  currency: Currency = 'INR',
+  categories?: readonly CategoryDef[],
+): string {
+  const rows = buildExportRows(transactions, categories).map((r) =>
     line([
       String(r.index),
       r.id,

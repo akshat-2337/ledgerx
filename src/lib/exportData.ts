@@ -1,6 +1,7 @@
 import { sortTransactions, signedAmount } from './calc';
 import { paiseToDecimal } from './money';
-import { CATEGORY_META, type Currency, type Transaction } from '../types';
+import { categoryInfo, categoryText, defaultCategories } from './categories';
+import type { CategoryDef, Currency, Transaction } from '../types';
 
 export function exportHeaders(currency: Currency = 'INR') {
   return [
@@ -41,7 +42,10 @@ export interface ExportRow {
 }
 
 /** Every transaction (never just the visible ones), in the same newest-first order as the table. */
-export function buildExportRows(transactions: readonly Transaction[]): ExportRow[] {
+export function buildExportRows(
+  transactions: readonly Transaction[],
+  categories: readonly CategoryDef[] = defaultCategories(),
+): ExportRow[] {
   return sortTransactions(transactions).map((t, i) => ({
     index: i + 1,
     id: t.id,
@@ -50,7 +54,7 @@ export function buildExportRows(transactions: readonly Transaction[]): ExportRow
     amountPaise: t.amountPaise,
     direction: t.direction,
     counterparty: t.counterparty,
-    category: `${CATEGORY_META[t.category].emoji} ${CATEGORY_META[t.category].label}`,
+    category: categoryText(categoryInfo(categories, t.category)),
     signedPaise: signedAmount(t),
   }));
 }

@@ -633,17 +633,11 @@ textarea {
   overflow-wrap: anywhere; /* last resort only: the size above already fits the figure on one line */
 }
 
-.balance-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 4px 12px 4px 8px;
-  border-radius: 999px;
-  background: transparent;
-  border: 1.5px solid currentColor;
-  font-size: 0.9rem;
-  font-weight: 600;
+/* month label + "Choose categories" button, stacked on the right */
+.balance-side {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
 }
 
 .month-label {
@@ -687,16 +681,8 @@ textarea {
   box-shadow: var(--shadow);
 }
 
-.cat-card[data-category='food'] {
-  border-color: var(--food-line);
-}
-
-.cat-card[data-category='travel'] {
-  border-color: var(--travel-line);
-}
-
-.cat-card[data-category='miscellaneous'] {
-  border-color: var(--misc-line);
+.cat-card[style*='--cat-color'] {
+  border-color: var(--cat-color);
 }
 
 .cat-title {
@@ -778,19 +764,9 @@ textarea {
   font-size: 0.92rem;
 }
 
-.cat-summary[data-category='food'],
-.cat-empty[data-category='food'] {
-  border-color: var(--food-line);
-}
-
-.cat-summary[data-category='travel'],
-.cat-empty[data-category='travel'] {
-  border-color: var(--travel-line);
-}
-
-.cat-summary[data-category='miscellaneous'],
-.cat-empty[data-category='miscellaneous'] {
-  border-color: var(--misc-line);
+.cat-summary[style*='--cat-color'],
+.cat-empty[style*='--cat-color'] {
+  border-color: var(--cat-color);
 }
 
 .cat-summary strong {
@@ -1754,4 +1730,162 @@ select.input {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ───────────── User categories ───────────── */
+.cat-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  vertical-align: 0.02em;
+}
+
+.cat-dot-lg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.btn-small {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 0.88rem;
+  gap: 6px;
+}
+
+.category-list {
+  display: grid;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.category-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.category-row:last-child {
+  border-bottom: 0;
+}
+
+.category-row:nth-child(even) {
+  background: var(--surface-2);
+}
+
+.category-row-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.category-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 18px;
+}
+
+.category-form .field {
+  flex: 1 1 220px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.swatches legend {
+  margin-bottom: 6px;
+}
+
+.swatch {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.swatch input[type='radio'] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch:has(input:checked),
+.swatch-custom[data-active] {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.swatch:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.swatch-custom {
+  overflow: hidden;
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+}
+
+.swatch-custom input {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatches:disabled .swatch {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.check-list {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.check-item:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.check-item[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.check-item input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
 }

@@ -1,4 +1,4 @@
-import { CATEGORIES, type Category, type Direction, type TransactionInput } from '../types';
+import type { Category, Direction, TransactionInput } from '../types';
 import { isValidCalendarDate } from './dates';
 import { parseRupees } from './money';
 
@@ -26,6 +26,7 @@ function checkText(raw: string, label: string, emptyMsg: string): string | null 
 export function validateTransaction(
   v: FormValues,
   today: string,
+  categoryIds: readonly Category[] = ['food', 'travel', 'miscellaneous'],
 ): { ok: true; value: TransactionInput } | { ok: false; errors: FormErrors } {
   const errors: FormErrors = {};
 
@@ -40,7 +41,7 @@ export function validateTransaction(
   const cpErr = checkText(v.counterparty, 'Counterparty', 'Enter who the money went to or came from.');
   if (cpErr) errors.counterparty = cpErr;
 
-  if (!CATEGORIES.includes(v.category as Category)) errors.category = 'Choose a category.';
+  if (!categoryIds.includes(v.category)) errors.category = 'Choose a category.';
 
   if (v.transactionDate === '') errors.transactionDate = 'Choose a date.';
   else if (!isValidCalendarDate(v.transactionDate)) errors.transactionDate = 'Enter a valid date.';

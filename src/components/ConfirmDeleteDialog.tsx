@@ -6,7 +6,8 @@ import { signedAmount } from '../lib/calc';
 import { formatDisplayDate } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { useStore } from '../state/store';
-import { CATEGORY_META, type Transaction } from '../types';
+import { categoryInfo, categoryText } from '../lib/categories';
+import type { Transaction } from '../types';
 
 interface Props {
   transaction: Transaction;
@@ -57,7 +58,7 @@ export function ConfirmDeleteDialog({ transaction: t, onClose, fallbackFocus }: 
             <div>
               <dt>Category</dt>
               <dd>
-                {CATEGORY_META[t.category].emoji} {CATEGORY_META[t.category].label}
+                {categoryText(categoryInfo(settings.categories, t.category))}
               </dd>
             </div>
             <div>

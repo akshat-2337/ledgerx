@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Icon } from './Icon';
 import { useToast } from './Toast';
 import { formatMoney, paiseToDecimal, parseRupees } from '../lib/money';
+import { CategoryManager } from './CategoryManager';
 import { CurrencyChangeDialog } from './CurrencyChangeDialog';
 import { useStore } from '../state/store';
 import { CURRENCIES, CURRENCY_META, type Currency, type Theme } from '../types';
@@ -138,6 +139,8 @@ export function SettingsPage() {
           </button>
         </form>
       </section>
+
+      <CategoryManager />
 
       <section className="panel panel-enter" aria-labelledby={`${baseId}-privacy`}>
         <h2 id={`${baseId}-privacy`} className="section-title">

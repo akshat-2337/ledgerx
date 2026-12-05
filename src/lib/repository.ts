@@ -1,3 +1,4 @@
+import { defaultCategories } from './categories';
 import { DEFAULT_DISPLAY_NAME, SCHEMA_VERSION, type Settings, type Theme, type Transaction } from '../types';
 
 export interface LoadedData {
@@ -25,6 +26,8 @@ export function defaultSettings(theme: Theme): Settings {
     theme,
     currency: 'INR',
     openingBalancePaise: 0,
+    categories: defaultCategories(),
+    dashboardCategories: ['food', 'travel', 'miscellaneous'],
     schemaVersion: SCHEMA_VERSION,
   };
 }

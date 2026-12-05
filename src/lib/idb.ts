@@ -1,4 +1,5 @@
 import { SCHEMA_VERSION, type Settings, type Transaction } from '../types';
+import { defaultCategories, isCategoryDef } from './categories';
 import type { LoadedData, Repository } from './repository';
 
 /** IndexedDB structure version (bumped when stores/indexes change). Distinct from the data schemaVersion. */
@@ -25,7 +26,8 @@ function isTransaction(v: unknown): v is Transaction {
     t.amountPaise > 0 &&
     (t.direction === 'TO' || t.direction === 'FROM') &&
     typeof t.counterparty === 'string' &&
-    (t.category === 'food' || t.category === 'travel' || t.category === 'miscellaneous') &&
+    typeof t.category === 'string' &&
+    t.category.length > 0 &&
     typeof t.transactionDate === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(t.transactionDate) &&
     typeof t.createdAt === 'string' &&
@@ -33,7 +35,8 @@ function isTransaction(v: unknown): v is Transaction {
   );
 }
 
-type StoredSettings = Omit<Settings, 'currency'> & { currency?: Settings['currency'] };
+type StoredSettings = Omit<Settings, 'currency' | 'categories' | 'dashboardCategories'> &
+  Partial<Pick<Settings, 'currency' | 'categories' | 'dashboardCategories'>>;
 
 function isSettings(v: unknown): v is StoredSettings {
   if (typeof v !== 'object' || v === null) return false;
@@ -44,6 +47,9 @@ function isSettings(v: unknown): v is StoredSettings {
     (s.theme === 'light' || s.theme === 'dark') &&
     (s.currency === undefined || s.currency === 'INR' || s.currency === 'USD') && // absent in schema v1
 
+    (s.categories === undefined || (Array.isArray(s.categories) && s.categories.length > 0 && s.categories.every(isCategoryDef))) && // absent before v3
+    (s.dashboardCategories === undefined ||
+      (Array.isArray(s.dashboardCategories) && s.dashboardCategories.every((id) => typeof id === 'string'))) &&
     typeof s.openingBalancePaise === 'number' &&
     Number.isSafeInteger(s.openingBalancePaise) &&
     typeof s.schemaVersion === 'number'
@@ -64,8 +70,15 @@ function upgrade(db: IDBDatabase, oldVersion: number): void {
 /** Brings stored settings up to the current schema. Throws if they are from the future. */
 function migrateSettings(s: StoredSettings): Settings {
   if (s.schemaVersion > SCHEMA_VERSION) throw new NewerDataError();
-  // v1 -> v2: every v1 user was on rupees.
-  return { ...s, currency: s.currency ?? 'INR', schemaVersion: SCHEMA_VERSION };
+  // v1 -> v2: every v1 user was on rupees. v2 -> v3: the three built-in categories, all on the dashboard.
+  const categories = s.categories ?? defaultCategories();
+  return {
+    ...s,
+    currency: s.currency ?? 'INR',
+    categories,
+    dashboardCategories: s.dashboardCategories ?? categories.slice(0, 3).map((c) => c.id),
+    schemaVersion: SCHEMA_VERSION,
+  };
 }
 
 export interface IndexedDbRepositoryOptions {

@@ -1,7 +1,8 @@
 import { computeTotals, monthlyCategorySpending } from './calc';
 import { formatMonthLabel } from './dates';
 import { buildExportRows, exportHeaders } from './exportData';
-import { CATEGORIES, CATEGORY_META, type Currency, type Settings, type Transaction } from '../types';
+import { categoryText, defaultCategories } from './categories';
+import type { Currency, Settings, Transaction } from '../types';
 
 /** Non-negative INR with lakh/crore grouping (a well-known Excel conditional format). */
 export const INR_FORMAT = '[>=10000000]"₹"##\\,##\\,##\\,##0.00;[>=100000]"₹"##\\,##\\,##0.00;"₹"##,##0.00';
@@ -23,7 +24,7 @@ const rupees = (paise: number) => paise / 100;
  */
 export async function buildWorkbook(
   transactions: readonly Transaction[],
-  settings: Pick<Settings, 'openingBalancePaise'> & { currency?: Currency },
+  settings: Pick<Settings, 'openingBalancePaise'> & Partial<Pick<Settings, 'currency' | 'categories'>>,
   month: string,
   now: Date = new Date(),
 ): Promise<ArrayBuffer> {
@@ -32,7 +33,8 @@ export async function buildWorkbook(
   const EXPORT_HEADERS = exportHeaders(currency);
   const { default: ExcelJS } = await import('exceljs');
   const totals = computeTotals(transactions, settings.openingBalancePaise); // throws on overflow
-  const spending = monthlyCategorySpending(transactions, month);
+  const categories = settings.categories ?? defaultCategories();
+  const spending = monthlyCategorySpending(transactions, month, categories.map((c) => c.id));
 
   const wb = new ExcelJS.Workbook();
   wb.creator = 'LedgerX';
@@ -53,7 +55,7 @@ export async function buildWorkbook(
   ];
   styleHeader(ws.getRow(1));
 
-  const rows = buildExportRows(transactions);
+  const rows = buildExportRows(transactions, categories);
   rows.forEach((r, i) => {
     const row = ws.getRow(i + 2);
     row.getCell('index').value = r.index;
@@ -99,7 +101,7 @@ export async function buildWorkbook(
   sum.addRow([]);
   const heading = sum.addRow([`Spending in ${formatMonthLabel(month)}`]);
   heading.getCell(1).font = { bold: true };
-  for (const c of CATEGORIES) addLine(`${CATEGORY_META[c].emoji} ${CATEGORY_META[c].label}`, spending[c]);
+  for (const c of categories) addLine(categoryText(c), spending[c.id] ?? 0);
 
   return (await wb.xlsx.writeBuffer()) as ArrayBuffer;
 }

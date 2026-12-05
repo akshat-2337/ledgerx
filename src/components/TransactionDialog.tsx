@@ -6,7 +6,8 @@ import { useToday } from '../lib/hooks';
 import { paiseToDecimal } from '../lib/money';
 import { validateTransaction, type FormErrors, type FormValues } from '../lib/validation';
 import { useStore } from '../state/store';
-import { CATEGORIES, CATEGORY_META, CURRENCY_META, type Transaction } from '../types';
+import { categoryText } from '../lib/categories';
+import { CURRENCY_META, type Transaction } from '../types';
 
 interface Props {
   /** Present when editing; absent when adding. */
@@ -63,7 +64,7 @@ export function TransactionDialog({ transaction, onClose, fallbackFocus }: Props
     e.preventDefault();
     if (submittingRef.current) return;
 
-    const result = validateTransaction(values, today);
+    const result = validateTransaction(values, today, settings.categories.map((c) => c.id));
     if (!result.ok) {
       setErrors(result.errors);
       setFormError(null);
@@ -212,9 +213,9 @@ export function TransactionDialog({ transaction, onClose, fallbackFocus }: Props
                 {...aria('category')}
               >
                 <option value="">Select a category…</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {CATEGORY_META[c].emoji} {CATEGORY_META[c].label}
+                {settings.categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {categoryText(c)}
                   </option>
                 ))}
               </select>

@@ -4,7 +4,8 @@ import { signedAmount, sortTransactions } from '../lib/calc';
 import { formatDisplayDate } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { useStore } from '../state/store';
-import { CATEGORY_META, type Transaction } from '../types';
+import { categoryInfo } from '../lib/categories';
+import type { Transaction } from '../types';
 
 interface Props {
   transactions: readonly Transaction[];
@@ -51,7 +52,7 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Props) {
             const open = expandedId === t.id;
             const detailId = `${baseId}-detail-${t.id}`;
             const signed = signedAmount(t);
-            const cat = CATEGORY_META[t.category];
+            const cat = categoryInfo(settings.categories, t.category);
             return (
               <Fragment key={t.id}>
                 <tr className="tx-row" data-open={open} data-direction={t.direction}>
@@ -79,7 +80,12 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Props) {
                     <span aria-hidden="true">·</span> {t.counterparty}
                   </td>
                   <td>
-                    <span aria-hidden="true">{cat.emoji}</span> {cat.label}
+                    {cat.emoji ? (
+                      <span aria-hidden="true">{cat.emoji}</span>
+                    ) : (
+                      <span className="cat-dot" aria-hidden="true" style={{ background: cat.color }} />
+                    )}{' '}
+                    {cat.label}
                   </td>
                 </tr>
                 {open && (

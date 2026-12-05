@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { Modal } from './Modal';
 import { signedAmount, sortTransactions } from '../lib/calc';
 import { formatDisplayDate } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { useStore } from '../state/store';
-import { CATEGORY_META, type Category } from '../types';
+import { categoryInfo } from '../lib/categories';
+import type { Category } from '../types';
 
 interface Props {
   category: Category;
@@ -15,7 +16,8 @@ interface Props {
 /** Every transaction in one category (all time, newest first). Reads live store data, so edits elsewhere show up here. */
 export function CategoryDialog({ category, onClose, fallbackFocus }: Props) {
   const { transactions, settings } = useStore();
-  const meta = CATEGORY_META[category];
+  const meta = categoryInfo(settings.categories, category);
+  const accent = { '--cat-color': meta.color } as CSSProperties;
 
   const { rows, spent, received } = useMemo(() => {
     const inCategory = sortTransactions(transactions.filter((t) => t.category === category));
@@ -29,18 +31,18 @@ export function CategoryDialog({ category, onClose, fallbackFocus }: Props) {
   }, [transactions, category]);
 
   return (
-    <Modal title={`${meta.emoji} ${meta.label} transactions`} onClose={onClose} fallbackFocus={fallbackFocus} closeOnBackdrop>
+    <Modal title={`${meta.emoji ? `${meta.emoji} ` : ''}${meta.label} transactions`} onClose={onClose} fallbackFocus={fallbackFocus} closeOnBackdrop>
       {rows.length === 0 ? (
-        <div className="cat-empty" data-category={category}>
+        <div className="cat-empty" data-category={category} style={accent}>
           <span className="cat-empty-emoji" aria-hidden="true">
-            {meta.emoji}
+            {meta.emoji ?? <span className="cat-dot cat-dot-lg" style={{ background: meta.color }} />}
           </span>
           <p className="cat-empty-title">No {meta.label.toLowerCase()} transactions yet</p>
           <p className="help">Transactions you add under {meta.label} will show up here.</p>
         </div>
       ) : (
         <div className="cat-detail">
-          <p className="cat-summary" data-category={category}>
+          <p className="cat-summary" data-category={category} style={accent}>
             <span>
               {rows.length} {rows.length === 1 ? 'transaction' : 'transactions'}
             </span>

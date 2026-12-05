@@ -35,7 +35,6 @@ describe('Stage 1: dashboard', () => {
     await loaded();
     expect(await within(panel()).findByText('₹4,800.00', { selector: '.balance-amount' })).toBeInTheDocument();
     expect(panel()).toHaveAttribute('data-state', 'positive');
-    expect(within(panel()).getByText('In credit')).toBeInTheDocument();
     expect(within(card(/food/i)).getByText('₹200.00')).toBeInTheDocument();
     expect(within(card(/miscellaneous/i)).getByText('₹0.00')).toBeInTheDocument();
   });
@@ -52,7 +51,6 @@ describe('Stage 1: dashboard', () => {
     await loaded();
     expect(await within(panel()).findByText('−₹200.00', { selector: '.balance-amount' })).toBeInTheDocument();
     expect(panel()).toHaveAttribute('data-state', 'negative');
-    expect(within(panel()).getByText('Below zero')).toBeInTheDocument();
   });
 
   it('exactly zero balance uses the neutral state', async () => {
@@ -61,7 +59,7 @@ describe('Stage 1: dashboard', () => {
     });
     renderApp(repo);
     await screen.findByText('No transactions yet. Add your first one to get started.').catch(() => undefined);
-    expect(await within(panel()).findByText('Balanced')).toBeInTheDocument();
+    await within(panel()).findByText('₹0.00', { selector: '.balance-amount' });
     expect(panel()).toHaveAttribute('data-state', 'zero');
   });
 

@@ -1,18 +1,11 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { CategoryDialog } from './CategoryDialog';
-import { Icon } from './Icon';
-import { balanceState, computeTotals, monthlyCategorySpending, type BalanceState } from '../lib/calc';
+import { balanceState, computeTotals, monthlyCategorySpending } from '../lib/calc';
 import { formatMonthLabel } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { useCurrentMonth } from '../lib/hooks';
 import { useStore } from '../state/store';
 import { CATEGORIES, CATEGORY_META, type Category, type Currency, type Transaction } from '../types';
-
-const STATE_COPY: Record<BalanceState, { label: string; icon: 'up' | 'down' | 'equal' }> = {
-  positive: { label: 'In credit', icon: 'up' },
-  zero: { label: 'Balanced', icon: 'equal' },
-  negative: { label: 'Below zero', icon: 'down' },
-};
 
 export interface BalanceViewProps {
   balancePaise: number;
@@ -26,7 +19,6 @@ export interface BalanceViewProps {
 /** Pure presentation: everything is derived by the caller from stored records. */
 export function BalanceView({ balancePaise, spending, month, currency, onOpenCategory }: BalanceViewProps) {
   const state = balanceState(balancePaise);
-  const copy = STATE_COPY[state];
   const monthLabel = formatMonthLabel(month);
   const amountText = formatMoney(balancePaise, currency);
   return (
@@ -38,10 +30,6 @@ export function BalanceView({ balancePaise, spending, month, currency, onOpenCat
           </h2>
           <p className="balance-amount" style={{ '--len': amountText.length } as CSSProperties}>
             {amountText}
-          </p>
-          <p className="balance-status">
-            <Icon name={copy.icon} size={18} />
-            {copy.label}
           </p>
         </div>
         <p className="month-label">

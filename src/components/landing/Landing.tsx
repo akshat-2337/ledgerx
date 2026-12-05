@@ -241,8 +241,8 @@ export function Landing() {
 
   const dark = theme === 'dark';
   const ctaProps = {
-    color: '#FF7A1A',
-    trailColor: '#FFC24A',
+    color: '#FFFFFF',
+    trailColor: '#FFFFFF',
     duration: 3.6,
     stars: 2,
     trailLength: 0.32,

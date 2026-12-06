@@ -53,9 +53,8 @@ export function BalanceView({
             <time dateTime={month}>{monthLabel}</time>
           </p>
           {onChooseCategories && (
-            <button type="button" id="choose-dashboard-categories" className="btn btn-small btn-secondary" onClick={onChooseCategories}>
+            <button type="button" id="choose-dashboard-categories" className="btn btn-small btn-secondary" onClick={onChooseCategories} aria-label="Choose categories" title="Choose categories">
               <Icon name="edit" size={16} />
-              Choose categories
             </button>
           )}
         </div>

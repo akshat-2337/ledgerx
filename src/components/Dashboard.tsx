@@ -31,7 +31,7 @@ export function Dashboard() {
             <button
               id="add-transaction"
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary btn-contrast"
               disabled={status !== 'ready'}
               onClick={() => setDialog({ kind: 'add' })}
             >

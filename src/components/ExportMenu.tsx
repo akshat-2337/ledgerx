@@ -76,7 +76,7 @@ export function ExportMenu() {
       <button
         ref={trigger}
         type="button"
-        className="btn btn-secondary"
+        className="btn btn-secondary btn-contrast"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         disabled={status !== 'ready'}

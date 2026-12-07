@@ -1,227 +1,213 @@
 # LedgerX
 
-**A private money tracker that lives entirely in your browser.**
+**Know where your money actually goes.** LedgerX is a private money tracker that runs entirely in your browser. You don't need an account, there's no server, and your data never leaves your device.
 
-LedgerX helps students and young adults answer two questions quickly: *"How much money do I have?"* and *"Where did this month's money go?"*
+LedgerX is made for students and young adults who want quick answers to two questions:
 
-You write down money coming in and going out. LedgerX adds it up, shows your balance, and splits your spending into Food, Travel and Miscellaneous. When you want a copy, export everything to CSV or Excel.
+1. *How much money do I have right now?*
+2. *Where did this month's money go?*
 
-- No account, no login, no server.
-- Your data never leaves your device. Nothing is uploaded or tracked.
-- Works on phones and desktops, in light and dark mode.
+You record money coming in and going out. LedgerX works out your balance, shows this month's spending by category, and exports everything to CSV or Excel whenever you want a copy.
+
+---
+
+## Highlights
+
+- 🔒 **Private by design.** No login, no backend, no analytics, no third-party requests. Data is kept in your browser's IndexedDB.
+- 🏷️ **Your own categories.** Start with Food, Travel and Miscellaneous, then add, rename, recolour or delete them, up to 10 in total.
+- 📊 **A dashboard that answers questions.** Your balance is coloured by state (credit, zero or debt). Category tiles show this month's spending; click one to see all its transactions.
+- 💱 **INR or USD**, with proper formatting for each, including lakh/crore grouping for rupees.
+- 📤 **Export to CSV or Excel.** The Excel file is a real `.xlsx` with a Transactions sheet and a Summary sheet.
+- 🌗 **Light and dark themes** with no flash of the wrong theme on load.
+- ♿ **Accessible.** It works fully from the keyboard, labels everything for screen readers, respects reduced motion, and stays usable down to 320px wide.
 
 ---
 
 ## Contents
 
-1. [What it looks like to use](#what-it-looks-like-to-use)
-2. [Features](#features)
-3. [Tech stack](#tech-stack)
-4. [How it works](#how-it-works)
-   - [The big picture](#the-big-picture)
-   - [How your balance is calculated](#how-your-balance-is-calculated)
-   - [What happens when you add a transaction](#what-happens-when-you-add-a-transaction)
-   - [How data is stored](#how-data-is-stored)
-   - [What happens when you switch currency](#what-happens-when-you-switch-currency)
-   - [How export works](#how-export-works)
-5. [Project layout](#project-layout)
-6. [Run it yourself](#run-it-yourself)
-7. [Design decisions worth knowing](#design-decisions-worth-knowing)
-8. [Privacy and data safety](#privacy-and-data-safety)
-9. [Known limitations](#known-limitations)
+- [Quick start](#quick-start)
+- [Using LedgerX](#using-ledgerx)
+- [Categories](#categories)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Project layout](#project-layout)
+- [Design decisions](#design-decisions)
+- [Privacy and data safety](#privacy-and-data-safety)
+- [Known limitations](#known-limitations)
 
 ---
 
-## What it looks like to use
+## Quick start
+
+You need **Node.js 24** or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173> for the landing page, or <http://localhost:5173/app> to go straight to the tracker.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the dev server with hot reload |
+| `npm test` | Runs the full test suite (Vitest) |
+| `npm run typecheck` | Type-checks the project |
+| `npm run build` | Type-checks, then builds the production bundle into `dist/` |
+| `npm run preview` | Serves `dist/` at <http://localhost:4173> |
+
+> **Deploying:** LedgerX is a static site. The host must send `/app` back to `index.html` (an SPA fallback), because the app does its own routing.
+
+---
+
+## Using LedgerX
 
 ```mermaid
 flowchart LR
-    A([Open LedgerX]) --> B[Dashboard]
-    B --> C[Balance panel<br/>green / neutral / red]
-    B --> D[3 category cards<br/>this month's spending]
-    B --> E[Transaction list]
-    E --> F[Add / edit / delete]
-    E --> G[Export to CSV or Excel]
-    B --> H[Settings]
-    H --> I[Theme · Currency · Opening balance]
+    L([Landing page /]) --> A[Tracker /app]
+    A --> D[Dashboard]
+    D --> B[Balance panel]
+    D --> C[Category tiles<br/>up to 3, your pick]
+    C --> CT[All transactions<br/>in that category]
+    D --> T[Transaction table]
+    T --> E[Add · edit · delete]
+    D --> X[Export CSV / Excel]
+    A --> S[Settings]
+    S --> S1[Profile · theme · currency]
+    S --> S2[Opening balance]
+    S --> S3[Manage categories]
 ```
 
-Each transaction has a **title**, an **amount**, a **direction** (money *to* someone, or *from* someone), who the **other person** is, a **category**, and a **date**.
+Each transaction has:
 
----
-
-## Features
-
-| Feature | In plain words |
+| Field | Meaning |
 |---|---|
-| **Dashboard** | One screen with your balance and this month's spending per category. |
-| **Balance panel** | Green when you're in credit, red when you're in debt, neutral at zero. It always shows a sign and a text label too, so colour is never the only clue. |
-| **Category cards** | Food (yellow), Travel (orange), Miscellaneous (blue). Only money you *spent* counts here. |
-| **Transactions** | Add, edit and delete (with a confirmation step). Click a row to expand its details. |
-| **Opening balance** | Money you already had before you started recording. Can be zero or negative. |
-| **Currency** | Indian rupees or US dollars. See [switching currency](#what-happens-when-you-switch-currency). |
-| **Themes** | Light and dark. Follows your device on the first visit. |
-| **Profile** | A display name and an avatar preset. |
-| **Export** | CSV, or a real `.xlsx` file with a Transactions sheet and a Summary sheet. |
-| **Accessibility** | Keyboard-friendly, screen-reader labels, reduced-motion support, usable from 320px wide. |
-| **AI Insights** | A disabled "Coming soon" menu item. It does nothing and makes no requests. |
+| **Title** | What it was for, e.g. "Bus pass" |
+| **Amount** | A positive number; the direction gives it its sign |
+| **Direction** | **TO** someone (money out) or **FROM** someone (money in) |
+| **Counterparty** | Who the money went to or came from |
+| **Category** | One of your categories |
+| **Date** | The calendar day it happened |
+
+The **opening balance** is the money you already had before you started recording. It can be zero or negative.
 
 ---
 
-## Tech stack
+## Categories
 
-| Layer | Tool | Why it's here |
-|---|---|---|
-| UI | **React 19** | Builds the screens from small reusable components. |
-| Language | **TypeScript** | Catches mistakes before the app runs, which matters when handling money. |
-| Build tool | **Vite** | Fast dev server and production bundler. |
-| Storage | **IndexedDB** (browser built-in database) | Keeps data on your device and survives closing the tab. |
-| Styling | **Plain CSS with variables** | One set of colour tokens drives light/dark themes and the category colours. |
-| Fonts | **Space Grotesk** and **IBM Plex Sans** | Bundled locally, so no font requests go to the internet. |
-| Excel export | **ExcelJS** | Builds real `.xlsx` files. It is loaded only when you export to Excel. |
-| Testing | **Vitest**, **Testing Library**, **fake-indexeddb** | 147 tests covering maths, screens, saving and exports. |
+Categories belong to you, and you manage them in **Settings → Categories**.
 
-There is no backend, no database server, and no third-party service.
+| Action | What happens |
+|---|---|
+| **Add** | Pick a name (up to 24 characters, no duplicates) and a colour from the swatches or a custom colour picker. You can have up to **10**. |
+| **Edit** | Change the name and colour. The dialog tells you how many transactions use the category. When you save, **every one of those transactions shows the new name and colour straight away**. |
+| **Delete** | Its transactions are kept and show as **Uncategorised** until you give them a new category. You can't delete your last category. |
+| **Choose for dashboard** | The ✏️ button on the balance panel picks up to **3** categories to show as dashboard tiles. |
+
+Renaming is instant and safe because each transaction stores the category's **id**, not its name. The table, the tiles and the exports all look up the current name and colour when they show a transaction.
 
 ---
 
 ## How it works
 
-### The big picture
-
-The app is split into four simple layers. Each one only talks to the one next to it.
+### Architecture
 
 ```mermaid
 flowchart TB
-    subgraph UI["Screens (src/components)"]
+    subgraph UI["Screens · src/components"]
+        LP[Landing]
         D[Dashboard]
-        T[Transaction table]
         S[Settings]
         M[Dialogs]
     end
-
-    subgraph State["App memory (src/state/store.tsx)"]
-        ST[Store<br/>transactions + settings]
+    subgraph State["Store · src/state/store.tsx"]
+        ST[transactions + settings<br/>queued writes]
     end
-
-    subgraph Logic["Pure logic (src/lib)"]
-        CALC[calc.ts<br/>balance and totals]
-        MONEY[money.ts<br/>formatting]
-        VAL[validation.ts]
-        EXP[csv.ts · xlsx.ts<br/>exports]
+    subgraph Logic["Pure logic · src/lib"]
+        CALC[calc · money · dates]
+        VAL[validation · categories]
+        EXP[csv · xlsx · exportData]
     end
-
-    subgraph Storage["Storage (src/lib/repository.ts)"]
-        REPO{{Repository<br/>interface}}
-        IDB[(IndexedDB<br/>in the browser)]
-        MEM[(In-memory copy<br/>used by tests)]
+    subgraph Storage["Repository · src/lib/repository.ts"]
+        REPO{{Repository interface}}
+        IDB[(IndexedDB)]
+        MEM[(In-memory<br/>for tests)]
     end
-
-    UI -->|reads and asks to change| ST
+    UI --> ST
     UI --> Logic
-    ST -->|save and load| REPO
+    ST --> REPO
     REPO --> IDB
     REPO -.-> MEM
 ```
 
-- **Screens** show things and react to clicks. They never touch the database directly.
-- **The store** holds the current transactions and settings in memory and is the only place that changes them.
-- **Pure logic** is a set of small functions (adding up, formatting, validating, exporting) with no side effects, so they are easy to test.
-- **The repository** is a thin "save and load" wrapper. In the browser it saves to IndexedDB. In tests, a fake in-memory version is swapped in. Nothing else in the app needs to know the difference.
+- **Screens** display data and handle input. They never touch storage directly.
+- **The store** is the only place that changes data. It runs writes one at a time, so quick clicks can't overwrite each other.
+- **Pure logic** functions have no side effects, which makes them easy to test.
+- **The repository** hides where the data lives. The browser uses IndexedDB, and the tests use an in-memory copy.
 
-### How your balance is calculated
+### The balance is calculated, never stored
 
-Your balance is **never stored**. It is worked out from your records every time:
+> **Balance = opening balance + money received (FROM) − money paid (TO)**
 
-```mermaid
-flowchart LR
-    OB[Opening balance] --> PLUS((+))
-    FROM[All money FROM others<br/>credits] --> PLUS
-    PLUS --> MINUS((−))
-    TO[All money TO others<br/>debits] --> MINUS
-    MINUS --> BAL[/Current balance/]
-```
+LedgerX recalculates the balance from your records each time, so it can never drift out of sync with them. The category tiles work the same way but only count money paid (**TO**) in the current month.
 
-> **Balance = opening balance + money received − money paid**
+Amounts are stored as **whole numbers of the smallest unit** (paise or cents), so totals never pick up floating-point errors like `0.30000000000000004`.
 
-Because it is always recalculated, it can never drift out of sync with your list. Edit or delete a transaction and the balance fixes itself.
-
-The category cards use the same idea, but only for money paid (`TO`) in the **current month**.
-
-**Money is stored as whole numbers** of the smallest unit (paise or cents), never as decimals like `0.1 + 0.2`. This avoids the classic floating-point errors where totals come out as `0.30000000000000004`.
-
-### What happens when you add a transaction
+### Save first, show second
 
 ```mermaid
 sequenceDiagram
     actor You
-    participant Form as Transaction dialog
+    participant Form
     participant Store
     participant DB as IndexedDB
-
-    You->>Form: Fill in and press Save
-    Form->>Form: Validate (title, amount, category, date)
-    alt something is wrong
-        Form-->>You: Show a message next to the field
-    else all good
-        Form->>Store: Add this transaction
-        Store->>DB: Write it
-        DB-->>Store: Browser confirms the write is committed
-        Store->>Store: Update memory, recalculate balance
-        Store-->>You: Screen updates and a "Transaction added" toast appears
+    You->>Form: Save
+    Form->>Form: Validate
+    alt invalid
+        Form-->>You: Message next to the field
+    else valid
+        Form->>Store: Add / update
+        Store->>DB: Write
+        DB-->>Store: Committed
+        Store-->>You: Screen updates + toast
     end
 ```
 
-The key rule is **save first, show second**. The screen only reports success after the browser confirms the data is really written. If a save fails, nothing changes on screen, so what you see always matches what is stored.
+The screen only reports success once the browser confirms the write. If a save fails, nothing on screen changes.
 
-Writes are also queued one at a time, so two quick actions can't overwrite each other.
+### Storage
 
-### How data is stored
+All data lives in one IndexedDB database, `ledgerx`. It has a `transactions` store and a `meta` store for settings.
 
-Everything sits in one IndexedDB database called `ledgerx`:
+- **Persistent:** data stays until you clear the site's data.
+- **Multi-tab:** a change in one tab refreshes the others through `BroadcastChannel`.
+- **Versioned:** settings carry a schema version (currently **3**), and older data upgrades automatically when it loads. Version 2 added currency, and version 3 added user-defined categories and the dashboard picks.
 
-```mermaid
-flowchart LR
-    subgraph DB["IndexedDB: ledgerx"]
-        TX[(transactions<br/>one record per transaction)]
-        META[(meta<br/>name · avatar · theme<br/>currency · opening balance)]
-    end
-    TAB1[Browser tab 1] <--> DB
-    TAB2[Browser tab 2] <--> DB
-    TAB1 <-. BroadcastChannel<br/>tells other tabs to refresh .-> TAB2
-```
+### Switching currency
 
-- **Survives closing the browser.** Data stays until you clear site data.
-- **Multiple tabs stay in sync.** If you change something in one tab, the others refresh automatically.
-- **Versioned.** Stored settings carry a schema version. Older data is upgraded automatically when the app loads. For example, data saved before the currency option existed is treated as rupees.
+LedgerX has no exchange rates, so switching between INR and USD **starts fresh**. A warning shows how many transactions will be erased. If you confirm, LedgerX deletes all transactions, resets the opening balance and sets the new currency in **one atomic write**: either all of it happens or none of it does. Your profile, theme and categories are kept. Export first if you want a copy.
 
-### What happens when you switch currency
+### Export
 
-Rupees and dollars can't be compared without exchange rates, and LedgerX deliberately has none. So switching currency **starts fresh**, and the app makes sure you know that first.
+- **CSV:** starts with a UTF-8 BOM so Excel shows emoji and non-English text correctly. LedgerX adds a `'` before cells that start with `=`, `+`, `-` or `@`, so a spreadsheet can't run them as formulas.
+- **Excel (`.xlsx`):** has a Transactions sheet and a Summary sheet, with number formats for the chosen currency. The ExcelJS library is **loaded only when you first export to Excel**, which keeps the main bundle small.
 
-```mermaid
-flowchart TD
-    A[Settings: pick the other currency] --> B[Warning dialog opens<br/>shows how many transactions will be erased]
-    B -->|Cancel — default button| C[Nothing changes]
-    B -->|Erase data and switch| D[One atomic write:<br/>delete all transactions<br/>+ reset opening balance<br/>+ set new currency]
-    D -->|write succeeds| E[Screen shows empty dashboard<br/>in the new currency]
-    D -->|write fails| F[Nothing changes<br/>old data and currency kept]
-```
+---
 
-"Atomic" means it all happens together or not at all. You can never end up with half your transactions deleted or the wrong currency saved. Your profile and theme are kept. If you want a copy first, cancel and use **Export**.
+## Tech stack
 
-### How export works
+| Layer | Tool |
+|---|---|
+| UI | React 19 |
+| Language | TypeScript |
+| Build | Vite |
+| Storage | IndexedDB (built into the browser) |
+| Styling | Plain CSS with custom properties that drive theme and category colours |
+| Fonts | Space Grotesk, IBM Plex Sans, Bricolage Grotesque, Instrument Serif, all bundled locally through Fontsource |
+| Excel | ExcelJS (loaded on demand) |
+| Tests | Vitest, Testing Library, fake-indexeddb, jsdom |
 
-```mermaid
-flowchart LR
-    TX[(Your transactions)] --> CSV[csv.ts]
-    TX --> XLSX[xlsx.ts]
-    CSV --> F1[ledgerx-transactions-DATE.csv]
-    XLSX -->|ExcelJS loaded<br/>only now| F2[ledgerx-transactions-DATE.xlsx<br/>Transactions sheet + Summary sheet]
-```
-
-- **CSV** starts with a UTF-8 marker so Excel shows emoji and non-English text correctly. Text beginning with `=`, `+`, `-` or `@` gets a leading `'` so a spreadsheet can't mistake it for a formula.
-- **Excel** files use proper currency number formats for the chosen currency. The Excel library is large, so it downloads only the first time you export to Excel.
+There's no router library, no state library and no backend.
 
 ---
 
@@ -229,67 +215,59 @@ flowchart LR
 
 ```
 ledgerx/
-├─ public/            theme-init.js (sets the theme before first paint), favicon
+├─ public/
+│  ├─ theme-init.js      sets the theme before first paint
+│  └─ favicon.svg
 ├─ src/
-│  ├─ main.tsx        app entry point, wires up the store and database
-│  ├─ App.tsx         switches between Dashboard and Settings
-│  ├─ types.ts        shared types: Transaction, Settings, Currency, categories
-│  ├─ styles.css      all styling, built on CSS variables
-│  ├─ components/     screens and dialogs
-│  │    Dashboard · BalancePanel · TransactionTable · TransactionDialog
-│  │    SettingsPage · CurrencyChangeDialog · ConfirmDeleteDialog
-│  │    ProfileDialog · ExportMenu · Modal · Toast · Sidebar · AppShell
-│  ├─ state/
-│  │    store.tsx     app memory; queued writes; save-before-show
-│  ├─ lib/            logic with no screens in it
-│  │    calc · money · dates · validation · csv · xlsx · exportData
-│  │    repository (the save/load interface) · idb (the browser version)
-│  └─ test/           one test file per build stage, plus shared helpers
+│  ├─ main.tsx           entry point
+│  ├─ Root.tsx           picks the landing page or the tracker from the URL
+│  ├─ App.tsx            the tracker: dashboard and settings
+│  ├─ types.ts           Transaction, Settings, CategoryDef, limits
+│  ├─ styles.css         app styles
+│  ├─ components/
+│  │  ├─ Dashboard, BalancePanel, TransactionTable, TransactionDialog
+│  │  ├─ SettingsPage, CategoryManager, DashboardCategoriesDialog, CategoryDialog
+│  │  ├─ CurrencyChangeDialog, ConfirmDeleteDialog, ProfileDialog, ExportMenu
+│  │  ├─ AppShell, Sidebar, Modal, Toast, Icon, Avatar, Logo, Footer
+│  │  ├─ landing/        the marketing landing page
+│  │  └─ reactbits/      decorative effects for the landing page
+│  ├─ state/store.tsx    app state, queued writes, save-before-show
+│  ├─ lib/               logic with no UI
+│  │  ├─ calc, money, dates, validation, categories
+│  │  ├─ csv, xlsx, exportData, download
+│  │  ├─ repository (interface), idb (IndexedDB implementation)
+│  │  └─ route, theme, hooks, avatars
+│  └─ test/              one test file per build stage, plus helpers
 └─ vite.config.ts
 ```
 
 ---
 
-## Run it yourself
-
-You need Node.js (developed on Node 24).
-
-```bash
-npm install
-npm run dev        # start the app at http://localhost:5173
-npm test           # run all 147 tests
-npm run typecheck  # check the TypeScript
-npm run build      # make the production bundle in dist/
-npm run preview    # serve dist/ at http://localhost:4173
-```
-
----
-
-## Design decisions worth knowing
+## Design decisions
 
 | Topic | Decision |
 |---|---|
-| Money | Stored and summed as **whole numbers of minor units** (paise/cents), never decimals. The field names still say `Paise` for both currencies. |
-| Balance | Always **derived** from records. Never stored. |
-| Months | A transaction's date is a plain `YYYY-MM-DD` text, so time zones can never push it into another month. "This month" refreshes at local midnight and when you return to the tab. |
-| Category cards | Three, matching the three categories. Only money paid (`TO`) counts as spending. |
-| Add form defaults | Direction defaults to **TO** (the common case). Category has **no** default, so one is never picked for you silently. |
-| Currency switch | **Permanently erases all transactions and the opening balance**, after a warning. Existing older data migrates to rupees. |
-| Styling | Colour is applied to **outlines and text only**, never as a filled background on cards and panels. |
-| Excel amounts | In rupees, positive amounts use the Indian lakh/crore grouping and negatives a standard red format. In dollars, standard `$#,##0.00` throughout. |
-| Table | All transactions render at once, with no pagination. Fine for personal use. Revisit if lists reach many thousands. |
+| **Money** | Integers in minor units. The field names say `Paise` for both currencies, a historical name. |
+| **Balance** | Always derived from the records, never stored. |
+| **Dates** | Stored as plain `YYYY-MM-DD`, so time zones can't move a transaction into another month. "This month" rolls over at local midnight and when you come back to the tab. |
+| **Categories** | Transactions reference a category id, so renaming or recolouring updates every transaction at once, and deleting leaves them Uncategorised. |
+| **Add form** | Direction defaults to **TO**. Category has no default, so LedgerX never picks one for you without you noticing. |
+| **Colour** | Colour is never the only signal: the balance also shows a sign and a text label. |
+| **Routing** | Two routes (`/` and `/app`) handled with a few lines of `popstate` code instead of a router library. |
+| **Table** | Every transaction is shown at once, with no pagination. That's fine for personal use; it would need revisiting for tens of thousands of rows. |
 
 ---
 
 ## Privacy and data safety
 
-- No login, no backend, no analytics. The production build makes no third-party requests, since fonts are bundled locally.
-- Your records live only in this browser on this device. **Clearing site data, or using a private window, removes them.** Use **Export** for a copy you control.
-- Only the Excel library (about 256 kB gzipped) is loaded on demand, and only when you export to Excel.
+- LedgerX makes **no network requests** in production. Fonts and code are all bundled.
+- Your data lives only in **this browser on this device**. Clearing site data or using a private window removes it, so use **Export** to keep a copy you control.
+- The "AI Insights" item in the sidebar is a disabled placeholder. It does nothing and sends nothing.
+
+---
 
 ## Known limitations
 
-- Data is per browser and per device. There is no sync or backup other than export.
-- No import, budgets, recurring transactions or multiple accounts.
-- `npm audit` reports one moderate advisory in `uuid` (via `exceljs`). It concerns generators that LedgerX never uses (ExcelJS only calls `v4()` without an output buffer), so it isn't reachable here. The suggested fix downgrades ExcelJS to an old major version, so it was not applied.
-- The `.xlsx` was checked by reading it back with ExcelJS and inspecting the raw file contents, not by opening it in Excel itself.
+- There's no sync across devices and no backup other than export.
+- There's no import, and no budgets, recurring transactions or multiple accounts yet.
+- `npm audit` flags a moderate advisory in `uuid`, which ExcelJS depends on. The vulnerable code path isn't used, and the suggested fix would downgrade ExcelJS to an old major version, so it hasn't been applied.

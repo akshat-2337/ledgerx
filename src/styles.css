@@ -1903,3 +1903,17 @@ select.input {
   color: #000;
   border-color: #fff;
 }
+
+/* Edit category dialog */
+.category-edit {
+  display: grid;
+  gap: 16px;
+}
+
+.category-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 600;
+}

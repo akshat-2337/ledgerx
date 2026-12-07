@@ -73,6 +73,31 @@ describe('Stage 8: user-defined categories', () => {
     expect(await screen.findByText('Uncategorised')).toBeInTheDocument();
   });
 
+  it('editing a category renames and recolours it everywhere, telling the user its transactions follow', async () => {
+    const user = userEvent.setup();
+    const repo = createMemoryRepository({ transactions: [makeTx({ category: 'travel', title: 'Bus' }), makeTx({ category: 'travel', title: 'Train' })] });
+    renderApp(repo);
+    await toSettings(user);
+    await user.click(within(categoriesSection()).getByRole('button', { name: 'Edit Travel' }));
+    const d = screen.getByRole('dialog', { name: 'Edit category' });
+    expect(within(d).getByText(/update the tag on all 2 transactions/i)).toBeInTheDocument();
+    const name = within(d).getByLabelText('Category name');
+    await user.clear(name);
+    await user.type(name, 'food');
+    await user.click(within(d).getByRole('button', { name: 'Save changes' }));
+    expect(await within(d).findByText('You already have a category with that name.')).toBeInTheDocument();
+    await user.clear(name);
+    await user.type(name, 'Commute');
+    await user.click(within(d).getByRole('radio', { name: 'Colour 5' }));
+    await user.click(within(d).getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText(/The tag on 2 transactions was updated to match/)).toBeInTheDocument();
+
+    const travel = (await repo.load()).settings!.categories.find((c) => c.id === 'travel')!;
+    expect(travel).toMatchObject({ label: 'Commute', color: '#1f9d6b' });
+    await user.click(screen.getByRole('button', { name: 'Dashboard' }));
+    expect((await screen.findAllByText(/Commute/)).length).toBeGreaterThanOrEqual(2);
+  });
+
   it('the last category cannot be deleted', async () => {
     const user = userEvent.setup();
     renderApp(createMemoryRepository({ settings: { ...defaultSettings('light'), categories: [{ id: 'only', label: 'Only', color: '#123456' }] } }));

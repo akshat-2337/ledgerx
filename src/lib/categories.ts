@@ -26,12 +26,14 @@ export function dashboardCategoryList(categories: readonly CategoryDef[], picked
   return chosen.length > 0 ? chosen : categories.slice(0, MAX_DASHBOARD_CATEGORIES);
 }
 
-export function validateCategoryLabel(raw: string, existing: readonly CategoryDef[]): string | null {
+/** Pass `editingId` when renaming: that category is ignored for the duplicate and limit checks. */
+export function validateCategoryLabel(raw: string, existing: readonly CategoryDef[], editingId?: Category): string | null {
   const label = raw.trim();
+  const others = editingId === undefined ? existing : existing.filter((c) => c.id !== editingId);
   if (label.length === 0) return 'Enter a category name.';
   if (Array.from(label).length > MAX_CATEGORY_LABEL) return `Category names must be ${MAX_CATEGORY_LABEL} characters or fewer.`;
-  if (existing.some((c) => c.label.toLocaleLowerCase() === label.toLocaleLowerCase())) return 'You already have a category with that name.';
-  if (existing.length >= MAX_CATEGORIES) return `You can have at most ${MAX_CATEGORIES} categories.`;
+  if (others.some((c) => c.label.toLocaleLowerCase() === label.toLocaleLowerCase())) return 'You already have a category with that name.';
+  if (editingId === undefined && existing.length >= MAX_CATEGORIES) return `You can have at most ${MAX_CATEGORIES} categories.`;
   return null;
 }
 

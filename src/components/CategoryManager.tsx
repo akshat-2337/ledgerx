@@ -23,6 +23,7 @@ export function CategoryManager() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<CategoryDef | null>(null);
+  const [editing, setEditing] = useState<CategoryDef | null>(null);
   const atLimit = categories.length >= MAX_CATEGORIES;
 
   const usage = useMemo(() => {
@@ -80,6 +81,17 @@ export function CategoryManager() {
               </span>
               <button
                 type="button"
+                id={`edit-category-${c.id}`}
+                className="btn btn-small btn-secondary"
+                disabled={status !== 'ready'}
+                onClick={() => setEditing(c)}
+                aria-label={`Edit ${c.label}`}
+              >
+                <Icon name="edit" size={16} />
+                Edit
+              </button>
+              <button
+                type="button"
                 id={`delete-category-${c.id}`}
                 className="btn btn-small btn-outline-danger"
                 disabled={categories.length <= 1 || status !== 'ready'}
@@ -119,34 +131,7 @@ export function CategoryManager() {
             </p>
           )}
         </div>
-        <fieldset className="swatches" disabled={atLimit}>
-          <legend className="field-label">Colour</legend>
-          {CATEGORY_COLORS.map((c, i) => (
-            <label key={c} className="swatch" style={{ background: c }}>
-              <input
-                type="radio"
-                name={`${baseId}-color`}
-                value={c}
-                checked={color === c}
-                onChange={() => setColor(c)}
-                aria-label={`Colour ${i + 1}`}
-              />
-            </label>
-          ))}
-          <label
-            className="swatch swatch-custom"
-            title="Custom colour"
-            data-active={CATEGORY_COLORS.includes(color) ? undefined : true}
-            style={CATEGORY_COLORS.includes(color) ? undefined : { background: color }}
-          >
-            <input
-              type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              aria-label="Custom colour"
-            />
-          </label>
-        </fieldset>
+        <ColorPicker name={`${baseId}-color`} value={color} onChange={setColor} disabled={atLimit} />
         <button type="submit" className="btn btn-primary" disabled={saving || atLimit || status !== 'ready'}>
           <Icon name="plus" size={18} />
           Add category
@@ -157,6 +142,15 @@ export function CategoryManager() {
           ? `You’ve reached the limit of ${MAX_CATEGORIES} categories. Delete one to add another.`
           : `You can have up to ${MAX_CATEGORIES} categories. Deleting one keeps its transactions; they show as Uncategorised until you edit them.`}
       </p>
+
+      {editing && (
+        <EditCategoryDialog
+          category={editing}
+          count={usage.get(editing.id) ?? 0}
+          onClose={() => setEditing(null)}
+          fallbackFocus={() => document.getElementById(inputId)}
+        />
+      )}
 
       {deleting && (
         <DeleteCategoryDialog
@@ -226,6 +220,147 @@ function DeleteCategoryDialog({
             </button>
           </div>
         </div>
+      )}
+    </Modal>
+  );
+}
+
+function ColorPicker({
+  name,
+  value,
+  onChange,
+  disabled,
+}: {
+  name: string;
+  value: string;
+  onChange: (color: string) => void;
+  disabled?: boolean;
+}) {
+  const custom = !CATEGORY_COLORS.includes(value);
+  return (
+    <fieldset className="swatches" disabled={disabled}>
+      <legend className="field-label">Colour</legend>
+      {CATEGORY_COLORS.map((c, i) => (
+        <label key={c} className="swatch" style={{ background: c }}>
+          <input type="radio" name={name} value={c} checked={value === c} onChange={() => onChange(c)} aria-label={`Colour ${i + 1}`} />
+        </label>
+      ))}
+      <label
+        className="swatch swatch-custom"
+        title="Custom colour"
+        data-active={custom ? true : undefined}
+        style={custom ? { background: value } : undefined}
+      >
+        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label="Custom colour" />
+      </label>
+    </fieldset>
+  );
+}
+
+function EditCategoryDialog({
+  category,
+  count,
+  onClose,
+  fallbackFocus,
+}: {
+  category: CategoryDef;
+  count: number;
+  onClose: () => void;
+  fallbackFocus: () => HTMLElement | null;
+}) {
+  const { settings, updateSettings } = useStore();
+  const toast = useToast();
+  const baseId = useId();
+  const [label, setLabel] = useState(category.label);
+  const [color, setColor] = useState(category.color);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const renamed = label.trim() !== category.label;
+  const changed = renamed || color.toLowerCase() !== category.color.toLowerCase();
+
+  const save = async (e: FormEvent, close: () => void) => {
+    e.preventDefault();
+    if (busy) return;
+    if (!changed) {
+      close();
+      return;
+    }
+    const problem = validateCategoryLabel(label, settings.categories, category.id);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setError(null);
+    setBusy(true);
+    const next = label.trim();
+    const res = await updateSettings({
+      categories: settings.categories.map((c) => (c.id === category.id ? { ...c, label: next, color } : c)),
+    });
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    const txs = `${count} ${count === 1 ? 'transaction' : 'transactions'}`;
+    toast.show(
+      count > 0
+        ? `Category “${next}” saved. The tag on ${txs} was updated to match.`
+        : `Category “${next}” saved.`,
+    );
+    close();
+  };
+
+  const inputId = `${baseId}-name`;
+  const errId = `${baseId}-err`;
+  const noteId = `${baseId}-note`;
+
+  return (
+    <Modal title="Edit category" onClose={onClose} busy={busy} size="sm" fallbackFocus={fallbackFocus}>
+      {(close) => (
+        <form onSubmit={(e) => save(e, close)} noValidate className="category-edit">
+          <div className="field">
+            <label htmlFor={inputId} className="field-label">
+              Category name
+            </label>
+            <input
+              id={inputId}
+              className="input"
+              type="text"
+              autoComplete="off"
+              data-autofocus
+              value={label}
+              onChange={(e) => {
+                setLabel(e.target.value);
+                if (error) setError(null);
+              }}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={`${noteId}${error ? ` ${errId}` : ''}`}
+            />
+            {error && (
+              <p id={errId} className="field-error">
+                <Icon name="alert" size={16} /> {error}
+              </p>
+            )}
+          </div>
+          <ColorPicker name={`${baseId}-color`} value={color} onChange={setColor} />
+          <p className="category-preview">
+            <span className="cat-dot cat-dot-lg" aria-hidden="true" style={{ background: color }} />
+            <span className="wrap-any">{categoryText({ label: label.trim() || category.label, emoji: category.emoji })}</span>
+          </p>
+          <p id={noteId} className="help help-block" role="note">
+            {count > 0
+              ? `Saving will update the tag on all ${count} ${count === 1 ? 'transaction' : 'transactions'} in “${category.label}”${renamed ? ` to “${label.trim() || category.label}”` : ''}.`
+              : 'No transactions use this category yet.'}
+          </p>
+          <div className="modal-actions">
+            <button type="button" className="btn btn-secondary" onClick={close} disabled={busy}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={busy}>
+              {busy ? 'Saving…' : 'Save changes'}
+            </button>
+          </div>
+        </form>
       )}
     </Modal>
   );

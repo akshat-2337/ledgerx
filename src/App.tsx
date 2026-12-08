@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppShell } from './components/AppShell';
+import { CliGuidePage } from './components/CliGuidePage';
 import { Dashboard } from './components/Dashboard';
 import { Footer } from './components/Footer';
 import { ProfileDialog } from './components/ProfileDialog';
@@ -62,7 +63,8 @@ export default function App() {
         </Suspense>
       </LazyBoundary>
     );
-  } else page = <SettingsPage />;
+  } else if (view === 'cli') page = <CliGuidePage />;
+  else page = <SettingsPage />;
 
   return (
     <>

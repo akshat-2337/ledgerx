@@ -2339,3 +2339,532 @@ select.input {
 .analytics-page .table-scroll {
   position: relative;
 }
+
+/* ── CLI guide ─────────────────────────────────────────────────────────────── */
+:root {
+  --font-mono: 'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --term-bg: #101014;
+  --term-bar: #1d1d24;
+  --term-ink: #e8e6e3;
+  --term-dim: #7c7c8a;
+}
+
+.cli-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: center;
+}
+
+.cli-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.cli-eyebrow svg {
+  color: var(--accent);
+}
+
+.cli-lead {
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.cli-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cli-chips li {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Terminal window chrome shared by the preview and every command block. */
+.cmd-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  background: var(--term-bar);
+  color: var(--term-dim);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.cmd-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.cmd-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.cmd-dots i:nth-child(2) {
+  background: #febc2e;
+}
+
+.cmd-dots i:nth-child(3) {
+  background: #28c840;
+}
+
+.cmd-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cli-preview {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--term-bg);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid #2a2a33;
+}
+
+.cli-preview-screen {
+  margin: 0;
+  padding: 16px 18px 18px;
+  overflow-x: auto;
+  color: var(--term-ink);
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 0.95vw, 0.82rem);
+  line-height: 1.25;
+}
+
+.pv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 2.5ch;
+}
+
+.pv-hello {
+  line-height: 1.25;
+}
+
+.pv-logo {
+  display: block;
+  line-height: 1.05;
+  background: linear-gradient(90deg, #ffc400, #ff7043 50%, #a770ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pv-dim {
+  color: var(--term-dim);
+}
+
+.pv-pos {
+  color: #4ade80;
+}
+
+.pv-neg {
+  color: #f87171;
+}
+
+.pv-food {
+  color: #f5c542;
+}
+
+.pv-travel {
+  color: #ff8f3a;
+}
+
+.pv-key {
+  color: #fde047;
+  font-weight: 700;
+}
+
+.pv-menu-on {
+  background: var(--term-ink);
+  color: var(--term-bg);
+}
+
+.pv-cursor {
+  display: inline-block;
+  margin-left: 4px;
+  background: var(--term-ink);
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Command blocks */
+.cmd-block {
+  margin: 12px 0 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--term-bg);
+  border: 1px solid #2a2a33;
+}
+
+.cmd-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid #3a3a46;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--term-ink);
+  font: 600 0.8rem var(--font-body);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.cmd-copy:hover {
+  background: #2a2a34;
+}
+
+.cmd-copy:focus-visible {
+  outline: 2px solid #8fb0ff;
+  outline-offset: 2px;
+}
+
+.cmd-copy[data-state='copied'] {
+  border-color: #3fbf78;
+  color: #93e8b1;
+}
+
+.cmd-copy[data-state='failed'] {
+  border-color: #ff7b7b;
+  color: #ffadad;
+}
+
+.cmd-code {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  color: var(--term-ink);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.cmd-code:focus-visible {
+  outline: 2px solid #8fb0ff;
+  outline-offset: -2px;
+}
+
+.tok-prompt {
+  margin-right: 0.6ch;
+  color: var(--term-dim);
+  user-select: none;
+}
+
+.tok-program {
+  color: #ffb547;
+  font-weight: 700;
+}
+
+.tok-command {
+  color: #7fb0ff;
+  font-weight: 700;
+}
+
+.tok-arg {
+  color: var(--term-ink);
+}
+
+.tok-string {
+  color: #8fe3a8;
+}
+
+.tok-flag {
+  color: #d6a4ff;
+}
+
+.tok-value {
+  color: #ffd27a;
+  font-style: italic;
+}
+
+.tok-variable {
+  color: #5fd4d4;
+}
+
+.cli-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 14px;
+}
+
+.cli-legend span,
+.cli-options dt code {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--term-bg);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.cli-legend .tok-arg {
+  color: var(--term-ink);
+}
+
+.cli-inline {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+.cli-section-intro {
+  margin-bottom: 14px;
+}
+
+.cli-h3 {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+
+/* Setup steps */
+.cli-steps {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cli-step {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.cli-step-num {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.cli-step-body {
+  min-width: 0;
+}
+
+/* Keys */
+.cli-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px 24px;
+  margin: 0;
+}
+
+.cli-key-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.cli-key-row dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cli-key-row dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Commands */
+.cli-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cli-toc a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cli-toc a:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.cli-commands {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Long command lines scroll inside their own box instead of widening the page. */
+.cli-page > .panel,
+.cli-command,
+.cmd-block,
+.cli-preview,
+.cli-hero-text {
+  min-width: 0;
+}
+
+.cli-command {
+  padding: 22px 0;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+.cli-command:last-child {
+  padding-bottom: 0;
+}
+
+.cli-usage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cli-usage-label {
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cli-options {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+.cli-options > div {
+  display: grid;
+  grid-template-columns: minmax(150px, max-content) minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.cli-options dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+
+/* Data + troubleshooting */
+.cli-data > p {
+  line-height: 1.6;
+}
+
+.cli-flow {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cli-flow li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cli-flow svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.cli-trouble {
+  display: grid;
+  gap: 10px;
+}
+
+.cli-faq {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.cli-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.cli-faq[open] summary {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 1180px) {
+  .cli-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .cli-options > div,
+  .cli-key-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

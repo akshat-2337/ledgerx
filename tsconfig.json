@@ -29,6 +29,7 @@
   "include": [
     "src",
     "vite.config.ts",
-    "scripts"
+    "scripts",
+    "cli"
   ]
 }

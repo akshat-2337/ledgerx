@@ -2,7 +2,7 @@ import { Icon, type IconName } from './Icon';
 import { Avatar } from './Avatar';
 import { useStore } from '../state/store';
 
-export type View = 'dashboard' | 'analytics' | 'settings';
+export type View = 'dashboard' | 'analytics' | 'cli' | 'settings';
 
 interface Props {
   id: string;
@@ -19,8 +19,8 @@ interface Props {
 export function Sidebar({ id, view, collapsed, open, inert, onNavigate, onOpenProfile, onClose }: Props) {
   const { settings } = useStore();
 
-  const item = (name: View, label: string, icon: IconName) => (
-    <li data-tooltip={label}>
+  const item = (name: View, label: string, icon: IconName, tooltip = label) => (
+    <li data-tooltip={tooltip}>
       <button
         type="button"
         className="nav-item"
@@ -60,6 +60,7 @@ export function Sidebar({ id, view, collapsed, open, inert, onNavigate, onOpenPr
               </span>
             </button>
           </li>
+          {item('cli', 'CLI', 'terminal', 'CLI — use LedgerX in Windows cmd')}
           {item('settings', 'Settings', 'settings')}
         </ul>
       </nav>

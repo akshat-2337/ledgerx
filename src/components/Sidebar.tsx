@@ -2,7 +2,7 @@ import { Icon, type IconName } from './Icon';
 import { Avatar } from './Avatar';
 import { useStore } from '../state/store';
 
-export type View = 'dashboard' | 'settings';
+export type View = 'dashboard' | 'analytics' | 'settings';
 
 interface Props {
   id: string;
@@ -50,6 +50,7 @@ export function Sidebar({ id, view, collapsed, open, inert, onNavigate, onOpenPr
             </button>
           </li>
           {item('dashboard', 'Dashboard', 'dashboard')}
+          {item('analytics', 'Analytics', 'chart')}
           <li data-tooltip="AI Insights — coming soon">
             {/* Deliberately inert: no handler, no navigation, announced as disabled. */}
             <button type="button" className="nav-item nav-disabled" aria-disabled="true">

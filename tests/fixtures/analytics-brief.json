@@ -1,0 +1,20 @@
+{
+  "description": "Brief §11 fixture: today 2026-12-08, custom range 2026-12-01..2026-12-08, INR, default categories. Shared by the Python and frontend test suites.",
+  "today": "2026-12-08",
+  "currency": "INR",
+  "categories": [
+    { "id": "food", "label": "Food", "emoji": "🍔", "color": "#d9a400" },
+    { "id": "travel", "label": "Travel", "emoji": "🚌", "color": "#f07a1a" },
+    { "id": "miscellaneous", "label": "Miscellaneous", "emoji": "🎒", "color": "#2f6fe4" }
+  ],
+  "transactions": [
+    { "id": "fx-1", "title": "Lunch before", "amountPaise": 20000, "direction": "TO", "counterparty": "Canteen", "category": "food", "transactionDate": "2026-11-28", "createdAt": "2026-11-28T08:00:00.000Z", "updatedAt": "2026-11-28T08:00:00.000Z" },
+    { "id": "fx-2", "title": "Monthly allowance", "amountPaise": 1000000, "direction": "FROM", "counterparty": "Allowance", "category": "miscellaneous", "transactionDate": "2026-12-01", "createdAt": "2026-12-01T08:00:00.000Z", "updatedAt": "2026-12-01T08:00:00.000Z" },
+    { "id": "fx-3", "title": "Lunch", "amountPaise": 30000, "direction": "TO", "counterparty": "Canteen", "category": "food", "transactionDate": "2026-12-01", "createdAt": "2026-12-01T09:00:00.000Z", "updatedAt": "2026-12-01T09:00:00.000Z" },
+    { "id": "fx-4", "title": "Metro card", "amountPaise": 10000, "direction": "TO", "counterparty": "Metro", "category": "travel", "transactionDate": "2026-12-02", "createdAt": "2026-12-02T09:00:00.000Z", "updatedAt": "2026-12-02T09:00:00.000Z" },
+    { "id": "fx-5", "title": "Dinner", "amountPaise": 20000, "direction": "TO", "counterparty": "Canteen", "category": "food", "transactionDate": "2026-12-03", "createdAt": "2026-12-03T09:00:00.000Z", "updatedAt": "2026-12-03T09:00:00.000Z" },
+    { "id": "fx-6", "title": "Textbook", "amountPaise": 40000, "direction": "TO", "counterparty": "Bookshop", "category": "deleted-category-id", "transactionDate": "2026-12-04", "createdAt": "2026-12-04T09:00:00.000Z", "updatedAt": "2026-12-04T09:00:00.000Z" },
+    { "id": "fx-7", "title": "Future metro", "amountPaise": 50000, "direction": "TO", "counterparty": "Metro", "category": "travel", "transactionDate": "2026-12-10", "createdAt": "2026-12-05T09:00:00.000Z", "updatedAt": "2026-12-05T09:00:00.000Z" }
+  ],
+  "filters": { "preset": "custom", "customStart": "2026-12-01", "customEnd": "2026-12-08", "categories": null, "compare": false, "granularity": "auto" }
+}

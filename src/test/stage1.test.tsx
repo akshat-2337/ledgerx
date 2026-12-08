@@ -135,14 +135,14 @@ describe('Stage 1: settings', () => {
 });
 
 describe('Stage 1: navigation & chrome', () => {
-  it('orders nav: profile, Dashboard, AI Insights, Settings; AI is disabled and inert', async () => {
+  it('orders nav: profile, Dashboard, Analytics, AI Insights, Settings; AI is disabled and inert', async () => {
     const user = userEvent.setup();
     renderApp();
     await screen.findByText(/no transactions yet/i);
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     // Match each item by accessible name, in DOM order (the avatar initial is aria-hidden).
     const buttons = within(nav).getAllByRole('button');
-    const expected = [/^Student\s*Edit profile$/, /^Dashboard$/, /^AI Insights\s*Coming soon$/, /^Settings$/];
+    const expected = [/^Student\s*Edit profile$/, /^Dashboard$/, /^Analytics$/, /^AI Insights\s*Coming soon$/, /^Settings$/];
     expect(buttons).toHaveLength(expected.length);
     expected.forEach((name, i) => {
       expect(within(nav).getByRole('button', { name })).toBe(buttons[i]);

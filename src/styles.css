@@ -1917,3 +1917,425 @@ select.input {
   margin: 0;
   font-weight: 600;
 }
+
+/* ───────────── Analytics ───────────── */
+.analytics-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.analytics-head h1:focus {
+  outline: none;
+}
+
+.analytics-head h1:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.analytics-status:empty {
+  display: none;
+}
+
+.analytics-filters {
+  padding: clamp(14px, 2.4vw, 20px);
+}
+
+.af-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.af-row > .field {
+  flex: 1 1 160px;
+  max-width: 240px;
+}
+
+.af-row > .af-compare {
+  flex: 1 1 220px;
+  max-width: none;
+}
+
+.af-compare .check-item {
+  min-height: 48px;
+}
+
+.af-reset {
+  margin-left: auto;
+}
+
+.af-categories {
+  position: relative;
+}
+
+.af-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.af-trigger[aria-expanded='true'] .export-chev {
+  transform: rotate(180deg);
+}
+
+.af-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(320px, calc(100vw - 48px));
+  max-height: min(420px, 70vh);
+  overflow: auto;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+}
+
+.af-panel-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.af-check-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 18px 20px;
+}
+
+.stat-label {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
+.stat-value {
+  font-family: var(--font-head);
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.stat-sub {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.stat-card[data-tone='up'] {
+  border-left: 4px solid var(--neg-line);
+}
+
+.stat-card[data-tone='down'] {
+  border-left: 4px solid var(--pos-line);
+}
+
+.analytics-content {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.analytics-content[data-stale] {
+  opacity: 0.6;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chart-card[data-wide] {
+  grid-column: 1 / -1;
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chart-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.plot {
+  width: 100%;
+  min-height: 220px;
+  min-width: 0;
+}
+
+.chart-empty {
+  padding: 32px 8px;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+.chart-note p + p {
+  margin-top: 4px;
+}
+
+.chart-table summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+  padding: 6px 0;
+}
+
+.chart-table[open] summary {
+  margin-bottom: 8px;
+}
+
+.chart-skeleton {
+  min-height: 360px;
+}
+
+.analytics-skeleton {
+  display: grid;
+  gap: 24px;
+}
+
+.inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.input-compact {
+  min-height: 40px;
+  width: auto;
+  padding: 6px 10px;
+}
+
+.segmented-sm .segment-face {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.88rem;
+}
+
+.donut-legend {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.legend-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.legend-btn:disabled {
+  cursor: not-allowed;
+}
+
+/* Low-contrast custom colours stay visible: every swatch gets a neutral outline. */
+.legend-btn .cat-dot,
+.data-table .cat-dot {
+  box-shadow: 0 0 0 1px var(--ink-2);
+}
+
+.legend-label {
+  flex: 1;
+  font-weight: 600;
+}
+
+.legend-amount {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table thead th {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.data-table tbody th {
+  font-weight: 600;
+}
+
+.data-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.data-table tfoot > tr > * {
+  border-top: 2px solid var(--border);
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.drill-table {
+  min-width: 640px;
+}
+
+.sort-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.insight-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insight-list li {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.detail-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.detail-stats dt {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.detail-stats dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.drill-panel:focus {
+  outline: none;
+}
+
+.drill-panel:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+.drill-totals {
+  margin-bottom: 12px;
+}
+
+.drill-more {
+  margin-top: 12px;
+}
+
+@media (max-width: 899px) {
+  .chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 479px) {
+  .af-row > .field {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .af-reset {
+    margin-left: 0;
+  }
+
+  .stat-card {
+    padding: 14px 16px;
+  }
+}
+
+/* Absolutely positioned .sr-only text inside a wide table must not escape the scroll container. */
+.analytics-page .table-scroll {
+  position: relative;
+}

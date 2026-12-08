@@ -2,25 +2,26 @@
 
 **Know where your money actually goes.** LedgerX is a private money tracker that runs entirely in your browser. You don't need an account, there's no server, and your data never leaves your device.
 
-LedgerX is made for students and young adults who want quick answers to two questions:
+LedgerX is made for students and young adults who want quick answers to three questions:
 
 1. *How much money do I have right now?*
 2. *Where did this month's money go?*
+3. *How is my spending changing, and who am I paying most?*
 
-You record money coming in and going out. LedgerX works out your balance, shows this month's spending by category, and exports everything to CSV or Excel whenever you want a copy.
+You record money coming in and going out. LedgerX works out your balance, shows this month's spending by category, breaks your spending down on an interactive Analytics page, and exports everything to CSV or Excel whenever you want a copy.
 
 ---
 
 ## Highlights
 
-- 🔒 **Private by design.** No login, no backend, no tracking, no third-party requests. Data is kept in your browser's IndexedDB.
-- 🏷️ **Your own categories.** Start with Food, Travel and Miscellaneous, then add, rename, recolour or delete them, up to 10 in total.
+- 🔒 **Private by design.** No login, no backend, no tracking, no third-party requests. Your data is kept in your browser's IndexedDB.
 - 📊 **A dashboard that answers questions.** Your balance is coloured by state (credit, zero or debt). Category tiles show this month's spending; click one to see all its transactions.
+- 📈 **Analytics.** Six interactive charts, headline figures, spending insights, a sortable category breakdown and drill-down to individual purchases. The numbers are calculated by Python running locally in your browser.
+- 🏷️ **Your own categories.** Start with Food, Travel and Miscellaneous, then add, rename, recolour or delete them, up to 10 in total.
 - 💱 **INR or USD**, with proper formatting for each, including lakh/crore grouping for rupees.
-- 📈 **An Analytics page.** Six interactive charts, headline figures, a sortable category breakdown and drill-down, all computed by Python running locally in your browser (Pyodide in a Web Worker).
-- 📤 **Export to CSV or Excel.** The Excel file is a real `.xlsx` with a Transactions sheet and a Summary sheet.
+- 📤 **Export to CSV or Excel.** The Excel file is a real `.xlsx` with a Transactions sheet and a Summary sheet. Analytics adds its own filtered CSV exports.
 - 🌗 **Light and dark themes** with no flash of the wrong theme on load.
-- ♿ **Accessible.** It works fully from the keyboard, labels everything for screen readers, respects reduced motion, and stays usable down to 320px wide.
+- ♿ **Accessible.** It works fully from the keyboard, labels everything for screen readers, respects reduced motion, and stays usable down to 320px wide. Every chart has an equivalent data table.
 
 ---
 
@@ -31,6 +32,7 @@ You record money coming in and going out. LedgerX works out your balance, shows 
 - [Categories](#categories)
 - [Analytics](#analytics)
 - [How it works](#how-it-works)
+- [Testing](#testing)
 - [Tech stack](#tech-stack)
 - [Project layout](#project-layout)
 - [Design decisions](#design-decisions)
@@ -41,7 +43,7 @@ You record money coming in and going out. LedgerX works out your balance, shows 
 
 ## Quick start
 
-You need **Node.js 24** or newer. To run the Python tests (and the frontend tests that use the Python engine) you also need **Python 3.10+** on your `PATH` as `python3` or `python`; nothing needs to be `pip install`ed.
+You need **Node.js 24** or newer. For the Python tests you also need **Python 3.10+** on your `PATH` (as `python3` or `python`). Nothing has to be `pip install`ed: the analytics engine uses only the standard library. You don't need Python to run or build the app, because the browser gets its own copy of Python through Pyodide.
 
 ```bash
 npm install
@@ -53,13 +55,20 @@ Open <http://localhost:5173> for the landing page, or <http://localhost:5173/app
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the dev server with hot reload |
-| `npm test` | Runs the frontend test suite (Vitest). The Analytics UI tests run the real Python engine through CPython and are skipped if Python is missing |
+| `npm test` | Runs the frontend test suite (Vitest). The Analytics UI tests use the real Python engine and are skipped if Python isn't installed |
 | `python -m unittest discover -s tests/python` | Runs the Python analytics engine tests |
 | `npm run typecheck` | Type-checks the project |
-| `npm run build` | Type-checks, then builds the production bundle into `dist/` |
+| `npm run build` | Type-checks, then builds the production bundle into `dist/` (including the Python runtime in `dist/pyodide/`) |
 | `npm run preview` | Serves `dist/` at <http://localhost:4173> |
 
-> **Deploying:** LedgerX is a static site. The host must send `/app` back to `index.html` (an SPA fallback), because the app does its own routing.
+### Deploying
+
+LedgerX is a static site: upload the whole `dist/` folder. The host needs to:
+
+- send `/app` back to `index.html` (an SPA fallback), because the app does its own routing;
+- serve `.wasm` files as `application/wasm` (most static hosts and `vite preview` already do).
+
+To deploy under a subfolder, build with `npm run build -- --base /your-folder/`. All app and Python runtime URLs follow that base.
 
 ---
 
@@ -76,8 +85,9 @@ flowchart LR
     T --> E[Add · edit · delete]
     D --> X[Export CSV / Excel]
     A --> AN[Analytics]
-    AN --> AN1[Filters · six charts · insights]
-    AN --> AN2[Breakdown · drill-down · CSV exports]
+    AN --> AN1[Filters · summary · six charts]
+    AN --> AN2[Insights · breakdown · drill-down]
+    AN --> AN3[Filtered CSV exports]
     A --> S[Settings]
     S --> S1[Profile · theme · currency]
     S --> S2[Opening balance]
@@ -106,89 +116,38 @@ Categories belong to you, and you manage them in **Settings → Categories**.
 | Action | What happens |
 |---|---|
 | **Add** | Pick a name (up to 24 characters, no duplicates) and a colour from the swatches or a custom colour picker. You can have up to **10**. |
-| **Edit** | Change the name and colour. The dialog tells you how many transactions use the category. When you save, **every one of those transactions shows the new name and colour straight away**. |
+| **Edit** | Change the name and colour. The dialog tells you how many transactions use the category. When you save, **every one of those transactions shows the new name and colour straight away**, including in Analytics. |
 | **Delete** | Its transactions are kept and show as **Uncategorised** until you give them a new category. You can't delete your last category. |
-| **Choose for dashboard** | The ✏️ button on the balance panel picks up to **3** categories to show as dashboard tiles. |
+| **Choose for dashboard** | The ✏️ button on the balance panel picks up to **3** categories to show as dashboard tiles. Analytics always covers all of them. |
 
-Renaming is instant and safe because each transaction stores the category's **id**, not its name. The table, the tiles and the exports all look up the current name and colour when they show a transaction.
+Renaming is instant and safe because each transaction stores the category's **id**, not its name. The table, the tiles, Analytics and the exports all look up the current name and colour when they show a transaction.
 
 ---
 
 ## Analytics
 
-Open **Analytics** from the sidebar (just below Dashboard). It answers "where does my money go?" for any period, using only your saved transactions.
+Open **Analytics** from the sidebar, just below Dashboard. It answers "where does my money go?" for any period, using only the transactions you've saved.
 
 | Part | What it shows |
 |---|---|
-| **Filters** | Period (This month, Last month, Last 30/90 days, This year, All time, Custom range), a multi-select of categories (including **Uncategorised** when transactions belong to deleted categories), a comparison toggle and Reset. Filters are kept while you move between pages in the same session. |
-| **Summary** | Total spent, Money received, Net cash flow (received − spent, never including the opening balance), Purchases, Average purchase, Average daily spend (over every day in the range, including days with no purchases). |
-| **Charts** | Spending by category (donut), Spending over time (with an optional dashed line for the previous period, aligned day by day), Category spending over time (stacked), Top 10 counterparties, Weekday pattern (total, or average per occurrence of that weekday), Money received vs spent. |
-| **Spending insights** | Up to four plain factual statements (largest category, change vs the previous period, top counterparty, days with no purchases). No AI is involved. |
-| **Details** | A sortable category breakdown that reconciles exactly with the cards, median and largest purchase, and a read-only purchase list. Click a chart, a legend entry or an **Inspect** button to narrow the list; global figures never change when you do. |
-| **Exports** | *Export filtered purchases (CSV)*: every money-out record in the selected dates and categories (chart selections are ignored). *Export analytics summary (CSV)*: scope, the six figures and the breakdown. The Dashboard's export is unchanged. |
+| **Filters** | Period (This month, Last month, Last 30 days, Last 90 days, This year, All time or a custom range), a multi-select of categories (including **Uncategorised** when some transactions belong to deleted categories), a "compare with previous period" toggle and Reset. Your filters are kept while you move between pages. |
+| **Summary** | Six figures: Total spent, Money received, Net cash flow (received − spent), Purchases, Average purchase and Average daily spend. |
+| **Charts** | Spending by category (donut) · Spending over time (with an optional dashed line for the previous period) · Category spending over time (stacked bars) · Top 10 counterparties · Weekday pattern (total, or average per day) · Money received vs spent. |
+| **Spending insights** | Up to four short, factual statements: your largest category, how spending changed against the previous period, who you spent the most with, and how many days had no purchases. They're worked out from your data with fixed rules; no AI is involved. |
+| **Category breakdown** | A sortable table with each category's spending, share, purchase count, average and (when comparing) change. Its total always matches the summary. Below it: median purchase, largest purchase and days with no recorded purchases. |
+| **Purchase list** | The purchases behind the numbers, newest first. Click a chart, a legend entry or any **Inspect** button to narrow the list to, say, one category, one week or one counterparty. Narrowing the list never changes the headline figures; **Clear selection** shows everything again. |
+| **Exports** | **Export filtered purchases (CSV)** saves every money-out record in the selected dates and categories (chart selections are ignored). **Export analytics summary (CSV)** saves the scope, the six figures and the category breakdown. The Dashboard's export is unchanged. |
 
-Rules worth knowing:
+### How the numbers are defined
 
-- "Spent" means **TO** records only. **FROM** records are "received"; they are never treated as refunds or income and never subtracted from spending.
-- Future-dated transactions are left out (with a note) until their date arrives; they stay saved and still count on the Dashboard as before.
-- Comparison uses the **immediately preceding interval of the same length** (e.g. 1–8 Dec compares with 23–30 Nov). It's off for All time, and shows "No previous records" / "No previous spending" instead of a misleading percentage.
-- Time buckets are daily up to 45 days, Monday-based weeks up to 180 days, then calendar months (you can override this). Partial first and last buckets are clipped to the range and labelled with their exact dates.
-- Counterparties are grouped after trimming, collapsing spaces and ignoring case. There's no fuzzy matching, so "Canteen" and "Canteen 2" stay separate.
-
-### How Analytics is built
-
-```mermaid
-flowchart LR
-    ST[Store<br/>transactions + settings] --> H[useAnalytics<br/>snapshot + revision]
-    H -->|JSON request| C[AnalyticsClient<br/>1 in flight, newest queued]
-    C -->|postMessage| W[Web Worker]
-    W --> PY[Pyodide<br/>src/python/analytics.py]
-    PY -->|JSON: figures, tables,<br/>Plotly specs| W --> C --> H
-    H --> UI[React page<br/>formats + renders]
-    UI --> PL[Plotly.js basic<br/>scatter · bar · pie]
-```
-
-- **Python does the analysis.** `src/python/analytics.py` (standard library only: `datetime`, `calendar`, `collections`, `statistics`, `fractions`) computes every figure, bucket, comparison, insight, accessible data table and the Plotly chart specifications. React only formats and renders what it returns; there is no second calculation engine in TypeScript.
-- **Exact money.** All sums are integers in minor units. Averages and medians are exact fractions, rounded half-up only for display. Any integer that wouldn't survive the trip to JavaScript returns a typed `overflow` error instead of a rounded number, and the output never contains `NaN` or `Infinity`.
-- **Safe data handling.** Transactions go to Python as a JSON string argument to one fixed function; nothing is ever interpolated into code. Titles and counterparties are escaped before they reach Plotly's text renderer.
-- **Fresh results only.** Each request carries `protocolVersion`, `requestId` and `dataRevision`. The revision changes whenever transactions, category names/colours, currency or today's date change, and a response is applied only if it answers the newest request for the newest revision. Older results are shown dimmed and non-interactive while recalculating, and exports are disabled. After a currency switch the old currency's numbers are never shown.
-- **Lifecycle.** The worker is owned by the app, so Python loads once per session and survives switching pages. Chart click listeners, resize observers (charts resize when the sidebar collapses) and Plotly instances are cleaned up when charts unmount.
-- **Lazy loading.** The Analytics page, worker, Python runtime and Plotly are separate chunks fetched only when you open Analytics. The Dashboard never downloads them.
-
-### Runtime assets and size
-
-The Python runtime is served from the app's own origin under `${BASE_URL}pyodide/`. Nothing is fetched from a CDN at runtime.
-
-| Asset | Source | Size (uncompressed) |
-|---|---|---|
-| `pyodide/pyodide.asm.wasm` | `pyodide@314.0.8` (pinned, exact) | 9.6 MB (≈3.6 MB gzip) |
-| `pyodide/python_stdlib.zip` | same | 2.5 MB |
-| `pyodide/pyodide.asm.mjs`, `pyodide.mjs`, `pyodide-lock.json` | same | 1.4 MB |
-| `assets/plotly-basic.min-*.js` | `plotly.js-basic-dist-min@4.3.1` (pinned) | 1.15 MB (≈385 kB gzip) |
-| `assets/AnalyticsPage-*.js` + `assets/analytics.worker-*.js` | this repo | ≈86 kB (≈25 kB gzip) |
-
-`scripts/vite-pyodide-assets.ts` is a small Vite plugin that serves those five Pyodide files from `node_modules/pyodide` during `npm run dev` and copies them into `dist/pyodide/` during `npm run build`, so `npm ci && npm run build` is reproducible and needs no separate download step. No extra Python packages or wheels are shipped. Upgrading means changing the exact `pyodide` version in `package.json` (the JS loader and the runtime files always come from the same package, so they can't mismatch).
-
-The worker builds its runtime URL from Vite's `BASE_URL`, so deploying under a subpath works: `npm run build -- --base /ledgerx/` was checked serving from `/ledgerx/app`. The host must serve `.wasm` as `application/wasm` (Vite's preview server and most static hosts do).
-
-Licences: Pyodide is MPL-2.0 (CPython inside it is under the PSF licence), Plotly.js is MIT.
-
-### Measured performance
-
-Measured on the production build (`npm run preview`) in the Claude desktop app's built-in Chromium 156 on a 16-thread Windows 11 PC, with 10,000 synthetic transactions (seeded PRNG, all in 2026, four categories including a deleted one, 25% incoming):
-
-| Step | Time |
-|---|---|
-| Opening Analytics, cold (download + start Python + first calculation + 6 charts) | ≈1.6 s |
-| Changing the period afterwards (calculation + JSON transfer + re-rendering charts) | 208–391 ms |
-
-Figures for other devices will differ; these are a single local run, not a guarantee. Under plain CPython the same 10,000-record calculation is part of the Python test suite.
-
-### Tests
-
-- `tests/python/test_analytics.py`: 43 tests for the engine, including the brief's worked example (`tests/fixtures/analytics-brief.json`, shared with the frontend tests), empty and income-only data, rounding, ties, deleted categories, selections, comparisons, overflow, range validation, leap days, month/year boundaries, partial weeks and weekday denominators.
-- `src/lib/analytics/client.test.ts`: worker lifecycle, coalescing, stale-response protection, failure, retry and cleanup.
-- `src/test/analytics.test.tsx`: the page end to end with the **real Python engine** (run through CPython instead of Pyodide; only the worker transport is replaced). Plotly is replaced by a recorder because jsdom can't lay out SVG; the chart specs it receives are real.
+- **Spent** counts only **TO** records. **Received** counts **FROM** records. Received money is never treated as a refund and never subtracted from spending.
+- **Net cash flow** is received minus spent for the period. It does **not** include your opening balance, so it isn't the same as your balance.
+- **Average daily spend** divides by every day in the range, including days with no purchases.
+- **Weekday averages** divide by how many times that weekday occurs in the range (e.g. two Tuesdays), not by the number of purchases.
+- **Comparison** uses the period of the same length immediately before yours: 1–8 Dec is compared with 23–30 Nov. It isn't available for All time. When there's nothing to compare against, LedgerX says "No previous records" or "No previous spending" instead of showing a misleading percentage.
+- **Future-dated transactions** are left out of Analytics (with a note) until their date arrives. They stay saved and still appear on the Dashboard.
+- **Time grouping** is automatic: daily for up to 45 days, weekly (Monday to Sunday) for up to 180 days, monthly beyond that. You can change it. A first or last week or month that's cut short by your range is labelled with its exact dates.
+- **Counterparties** are grouped after trimming spaces and ignoring capital letters, so "canteen" and "Canteen " count as one. There's no fuzzy matching, so "Canteen 2" stays separate. Blank counterparties appear as "Unknown counterparty".
 
 ---
 
@@ -201,6 +160,7 @@ flowchart TB
     subgraph UI["Screens · src/components"]
         LP[Landing]
         D[Dashboard]
+        AN[Analytics<br/>lazy-loaded]
         S[Settings]
         M[Dialogs]
     end
@@ -212,6 +172,9 @@ flowchart TB
         VAL[validation · categories]
         EXP[csv · xlsx · exportData]
     end
+    subgraph Engine["Analytics engine · Web Worker"]
+        PY[Python on Pyodide<br/>src/python/analytics.py]
+    end
     subgraph Storage["Repository · src/lib/repository.ts"]
         REPO{{Repository interface}}
         IDB[(IndexedDB)]
@@ -219,6 +182,8 @@ flowchart TB
     end
     UI --> ST
     UI --> Logic
+    AN -->|JSON snapshot| PY
+    PY -->|figures · tables · chart specs| AN
     ST --> REPO
     REPO --> IDB
     REPO -.-> MEM
@@ -227,6 +192,7 @@ flowchart TB
 - **Screens** display data and handle input. They never touch storage directly.
 - **The store** is the only place that changes data. It runs writes one at a time, so quick clicks can't overwrite each other.
 - **Pure logic** functions have no side effects, which makes them easy to test.
+- **The analytics engine** reads a snapshot of the store's data. It never reads or writes storage itself.
 - **The repository** hides where the data lives. The browser uses IndexedDB, and the tests use an in-memory copy.
 
 ### The balance is calculated, never stored
@@ -264,8 +230,10 @@ The screen only reports success once the browser confirms the write. If a save f
 All data lives in one IndexedDB database, `ledgerx`. It has a `transactions` store and a `meta` store for settings.
 
 - **Persistent:** data stays until you clear the site's data.
-- **Multi-tab:** a change in one tab refreshes the others through `BroadcastChannel`.
+- **Multi-tab:** a change in one tab refreshes the others through `BroadcastChannel`. Analytics updates too.
 - **Versioned:** settings carry a schema version (currently **3**), and older data upgrades automatically when it loads. Version 2 added currency, and version 3 added user-defined categories and the dashboard picks.
+
+Analytics stores nothing: every figure is recalculated from your records.
 
 ### Switching currency
 
@@ -273,8 +241,71 @@ LedgerX has no exchange rates, so switching between INR and USD **starts fresh**
 
 ### Export
 
-- **CSV:** starts with a UTF-8 BOM so Excel shows emoji and non-English text correctly. LedgerX adds a `'` before cells that start with `=`, `+`, `-` or `@`, so a spreadsheet can't run them as formulas.
+- **CSV:** starts with a UTF-8 BOM so Excel shows emoji and non-English text correctly. LedgerX adds a `'` before cells that start with `=`, `+`, `-` or `@`, so a spreadsheet can't run them as formulas. Amounts are plain decimal numbers, and the currency is in the column header. The Analytics exports use the same rules.
 - **Excel (`.xlsx`):** has a Transactions sheet and a Summary sheet, with number formats for the chosen currency. The ExcelJS library is **loaded only when you first export to Excel**, which keeps the main bundle small.
+
+### The analytics engine
+
+```mermaid
+flowchart LR
+    ST[Store] --> H[useAnalytics<br/>snapshot + data revision]
+    H -->|request| C[AnalyticsClient<br/>one request at a time]
+    C -->|postMessage| W[Web Worker]
+    W --> PY[Pyodide<br/>analytics.py]
+    PY -->|JSON result| W --> C --> H
+    H --> UI[React page<br/>formats + renders]
+    UI --> PL[Plotly.js<br/>basic bundle]
+```
+
+- **Python does the analysis.** `src/python/analytics.py` uses only the standard library (`datetime`, `calendar`, `collections`, `statistics`, `fractions`). It calculates every figure, time bucket, comparison and insight, the accessible data tables, and the chart specifications that Plotly draws. React formats and displays what comes back; there's no second copy of the calculations in TypeScript. The same file runs under ordinary Python for testing.
+- **Off the main thread.** Python runs in a Web Worker through [Pyodide](https://pyodide.org), so the page stays responsive while it calculates.
+- **Exact money.** Every sum is an integer in minor units. Averages and medians are kept as exact fractions and rounded half-up only for display. If a total gets too large to pass to JavaScript exactly, Analytics shows an error instead of a rounded number. The engine never returns `NaN` or `Infinity`.
+- **Safe with your text.** Your transactions are passed to Python as JSON data, never as code. Titles and counterparties are escaped before they reach the charts, so they're always shown as plain text.
+- **Never stale.** Each request carries a protocol version, a request ID and a data revision. The revision changes whenever your transactions, category names or colours, currency or today's date change, and only the answer to the newest request is shown. While a recalculation runs, the old charts are dimmed, can't be clicked, and can't be exported. After a currency switch, figures in the old currency are never shown.
+- **Loaded only when needed.** The Analytics page, the worker, Python and the chart library are fetched the first time you open Analytics; the Dashboard never downloads them. Python then stays loaded while you switch pages, so coming back to Analytics doesn't load it again.
+
+#### Runtime files and size
+
+The Python runtime is served from LedgerX's own site under `${BASE_URL}pyodide/`, never from a CDN.
+
+| File | Comes from | Size |
+|---|---|---|
+| `pyodide/pyodide.asm.wasm` | `pyodide@314.0.8` (pinned exactly) | 9.6 MB (≈3.6 MB gzipped) |
+| `pyodide/python_stdlib.zip` | same | 2.5 MB |
+| `pyodide/pyodide.asm.mjs`, `pyodide.mjs`, `pyodide-lock.json` | same | 1.4 MB |
+| `assets/plotly-basic.min-*.js` | `plotly.js-basic-dist-min@4.3.1` (pinned exactly) | 1.15 MB (≈385 kB gzipped) |
+| `assets/AnalyticsPage-*.js`, `assets/analytics.worker-*.js` | this repository | ≈86 kB (≈25 kB gzipped) |
+
+`scripts/vite-pyodide-assets.ts` is a small Vite plugin. During `npm run dev` it serves those Pyodide files straight from `node_modules/pyodide`; during `npm run build` it copies them into `dist/pyodide/`. There's no separate download step, and no extra Python packages are shipped. To upgrade Pyodide, change its exact version in `package.json`: the loader and the runtime files come from the same package, so they always match.
+
+Licences: Pyodide is MPL-2.0 (the CPython inside it is under the PSF licence) and Plotly.js is MIT.
+
+#### Measured performance
+
+One local run on the production build (`npm run preview`) in Chromium 156 on a 16-thread Windows 11 PC, with 10,000 generated transactions:
+
+| Step | Time |
+|---|---|
+| Opening Analytics for the first time (download, start Python, first calculation, draw six charts) | ≈1.6 s |
+| Changing the period afterwards (recalculate and redraw) | 208–391 ms |
+
+Your device will differ; treat these as a rough guide, not a guarantee.
+
+---
+
+## Testing
+
+```bash
+npm test                                      # 179 frontend tests in 11 files (Vitest)
+python -m unittest discover -s tests/python   # 43 analytics engine tests
+npm run typecheck
+```
+
+- **`src/test/stage1…8.test.tsx`** cover the tracker stage by stage: the dashboard, end-to-end scenarios through the UI, the IndexedDB repository, CSV export, the month rollover, currency formatting and parsing, the category transactions window, and user-defined categories. `src/lib/calc.test.ts` covers the balance maths.
+- **`tests/python/test_analytics.py`** tests the analytics engine on its own, including a fully worked example, empty and income-only data, rounding, ties, deleted categories, category selections, comparisons, overflow, date-range validation, leap days, month and year boundaries, partial weeks and weekday averages, plus a 10,000-transaction run.
+- **`src/lib/analytics/client.test.ts`** tests the worker client: one request at a time, newest-request-wins, ignoring stale answers, failure, retry and clean-up.
+- **`src/test/analytics.test.tsx`** tests the Analytics page end to end with the **real Python engine**, run through ordinary Python instead of Pyodide; only the worker connection is replaced. The charts are replaced by a recorder because the test browser (jsdom) can't draw SVG, but the chart data it receives is real.
+- **`tests/fixtures/analytics-brief.json`** is the worked example, shared by the Python and frontend tests so both check the same numbers.
 
 ---
 
@@ -289,9 +320,9 @@ LedgerX has no exchange rates, so switching between INR and USD **starts fresh**
 | Styling | Plain CSS with custom properties that drive theme and category colours |
 | Fonts | Space Grotesk, IBM Plex Sans, Bricolage Grotesque, Instrument Serif, all bundled locally through Fontsource |
 | Excel | ExcelJS (loaded on demand) |
-| Analytics engine | Python (standard library) on Pyodide 314.0.8, in a Web Worker (loaded on demand) |
-| Charts | Plotly.js basic bundle 4.3.1 (loaded on demand) |
-| Tests | Vitest, Testing Library, fake-indexeddb, jsdom |
+| Analytics engine | Python standard library on Pyodide 314.0.8, in a Web Worker (loaded on demand) |
+| Charts | Plotly.js basic bundle 4.3.1: scatter, bar and pie only (loaded on demand) |
+| Tests | Vitest, Testing Library, fake-indexeddb, jsdom, Python `unittest` |
 
 There's no router library, no state library and no backend.
 
@@ -304,6 +335,8 @@ ledgerx/
 ├─ public/
 │  ├─ theme-init.js      sets the theme before first paint
 │  └─ favicon.svg
+├─ scripts/
+│  └─ vite-pyodide-assets.ts   serves (dev) and copies (build) the Python runtime
 ├─ src/
 │  ├─ main.tsx           entry point
 │  ├─ Root.tsx           picks the landing page or the tracker from the URL
@@ -316,7 +349,7 @@ ledgerx/
 │  │  ├─ CurrencyChangeDialog, ConfirmDeleteDialog, ProfileDialog, ExportMenu
 │  │  ├─ AppShell, Sidebar, Modal, Toast, Icon, Avatar, Logo, Footer
 │  │  ├─ AnalyticsPage   the Analytics page (lazy-loaded)
-│  │  ├─ analytics/      filters, summary, chart cards, insights, breakdown, drill-down
+│  │  ├─ analytics/      filters, summary cards, chart cards, insights, breakdown, purchase list
 │  │  ├─ landing/        the marketing landing page
 │  │  └─ reactbits/      decorative effects for the landing page
 │  ├─ state/store.tsx    app state, queued writes, save-before-show
@@ -325,13 +358,15 @@ ledgerx/
 │  │  ├─ csv, xlsx, exportData, download
 │  │  ├─ repository (interface), idb (IndexedDB implementation)
 │  │  ├─ route, theme, hooks, avatars
-│  │  └─ analytics/      worker protocol types, client, hook, drill-down, exports, Plotly loader
-│  ├─ workers/analytics.worker.ts   hosts Pyodide
-│  ├─ python/analytics.py           the analytics engine (also runs under CPython)
-│  └─ test/              one test file per build stage, plus helpers
-├─ scripts/vite-pyodide-assets.ts   serves/copies the Pyodide runtime
-├─ tests/python/         Python engine tests
-├─ tests/fixtures/       shared JSON fixtures
+│  │  └─ analytics/      worker protocol types, client, React hook, drill-down, exports, chart loader
+│  ├─ workers/
+│  │  └─ analytics.worker.ts   runs Pyodide and the analytics engine
+│  ├─ python/
+│  │  └─ analytics.py    the analytics engine (also runs under ordinary Python)
+│  └─ test/              one test file per build stage, the Analytics tests, and helpers
+├─ tests/
+│  ├─ python/            analytics engine tests
+│  └─ fixtures/          example data shared by both test suites
 └─ vite.config.ts
 ```
 
@@ -343,30 +378,33 @@ ledgerx/
 |---|---|
 | **Money** | Integers in minor units. The field names say `Paise` for both currencies, a historical name. |
 | **Balance** | Always derived from the records, never stored. |
-| **Dates** | Stored as plain `YYYY-MM-DD`, so time zones can't move a transaction into another month. "This month" rolls over at local midnight and when you come back to the tab. |
-| **Categories** | Transactions reference a category id, so renaming or recolouring updates every transaction at once, and deleting leaves them Uncategorised. |
+| **Dates** | Stored as plain `YYYY-MM-DD`, so time zones can't move a transaction into another month. "This month" rolls over at local midnight and when you come back to the tab, on both the Dashboard and Analytics. |
+| **Categories** | Transactions reference a category id, so renaming or recolouring updates every transaction at once, and deleting leaves them Uncategorised. Analytics groups all deleted categories into one Uncategorised bucket, so no money goes missing from totals. |
 | **Add form** | Direction defaults to **TO**. Category has no default, so LedgerX never picks one for you without you noticing. |
-| **Colour** | Colour is never the only signal: the balance also shows a sign and a text label. |
-| **Routing** | Two routes (`/` and `/app`) handled with a few lines of `popstate` code instead of a router library. |
-| **Table** | Every transaction is shown at once, with no pagination. That's fine for personal use; it would need revisiting for tens of thousands of rows. |
+| **Colour** | Colour is never the only signal: the balance also shows a sign and a text label, and every chart has labels, a data table and, where two categories share a colour, a fill pattern. Your chosen category colours are always kept. |
+| **Routing** | Two routes (`/` and `/app`) handled with a few lines of `popstate` code instead of a router library. Dashboard, Analytics and Settings are views inside `/app`. |
+| **Analytics in Python** | Python in a Web Worker (via Pyodide) keeps the calculations readable and testable on their own, without adding a server. The trade-off is a one-off ≈14 MB download the first time Analytics opens. |
+| **Charts** | Plotly's small "basic" bundle (scatter, bar, pie). Python produces the chart specifications, and the page applies the current theme's colours, so switching themes doesn't need a recalculation. |
+| **Table** | Every transaction is shown at once on the Dashboard, with no pagination. That's fine for personal use; it would need revisiting for tens of thousands of rows. The Analytics purchase list shows 25 at a time. |
 
 ---
 
 ## Privacy and data safety
 
-- LedgerX sends **no data anywhere**. It never makes requests to third-party servers, and your transactions are never transmitted: the only network traffic is your browser loading LedgerX's own files (code, fonts and, when you open Analytics, the Python runtime and chart library) from the same site that serves the app.
-- Analytics runs entirely inside your browser. Transactions are handed to the analytics Web Worker in memory; there's no server, telemetry or AI service involved.
+- LedgerX **sends your data nowhere**. It makes no requests to third-party servers, and your transactions are never transmitted. The only network traffic is your browser loading LedgerX's own files (code, fonts and, when you open Analytics, the Python runtime and chart library) from the site that serves the app.
+- Analytics runs entirely inside your browser. Your transactions are handed to the analytics worker in memory; there's no server, telemetry or AI service involved.
 - Your data lives only in **this browser on this device**. Clearing site data or using a private window removes it, so use **Export** to keep a copy you control.
-- The "AI Insights" item in the sidebar is a disabled placeholder. It does nothing and sends nothing.
+- The "AI Insights" item in the sidebar is a disabled placeholder. It does nothing and sends nothing. (Analytics' "Spending insights" are calculated with fixed rules, not AI.)
 
 ---
 
 ## Known limitations
 
 - There's no sync across devices and no backup other than export.
-- Analytics needs WebAssembly and module workers (any current browser). The first visit to Analytics downloads ≈14 MB of runtime files (≈5 MB compressed), which the browser may cache. Offline reload is **not** supported: there is no service worker.
-- Analytics has no URL of its own (it lives under `/app`), so reloading returns to the Dashboard and the browser's back button doesn't switch pages.
-- There are no refund, transfer or recurring-payment types in the data, so Analytics can't tell them apart from ordinary purchases or income.
-- Plotly's own hover/click isn't keyboard accessible; every chart therefore has a data table with **Inspect** buttons, and the donut has a button legend.
 - There's no import, and no budgets, recurring transactions or multiple accounts yet.
-- `npm audit` flags a moderate advisory in `uuid`, which ExcelJS depends on. The vulnerable code path isn't used, and the suggested fix would downgrade ExcelJS to an old major version, so it hasn't been applied.
+- The data has no refund, transfer or subscription types, so Analytics can't tell those apart from ordinary purchases or income.
+- Analytics needs WebAssembly and module Web Workers, which every current browser supports. The first visit downloads about 14 MB (about 5 MB compressed), which the browser may cache afterwards.
+- LedgerX can't be reloaded offline: there's no service worker.
+- Analytics has no URL of its own (it's a view inside `/app`), so reloading the page returns to the Dashboard, and the browser's back button doesn't switch between views.
+- The charts' own hover and click aren't keyboard accessible. Instead, every chart has a data table with **Inspect** buttons, and the donut has a clickable legend.
+- `npm audit` reports advisories in `unzipper` (high), and in `glob`, `uuid`, `archiver` and related packages (moderate). All of them come in through ExcelJS 4.4.0, the latest release. LedgerX only uses ExcelJS in the browser to *write* workbooks, so it never unzips files or touches a filesystem. The only fix `npm audit` offers is downgrading ExcelJS to 1.7.0, an old major version, so it hasn't been applied.

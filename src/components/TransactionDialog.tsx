@@ -84,7 +84,7 @@ export function TransactionDialog({ transaction, onClose, fallbackFocus }: Props
       setFormError(res.error); // form stays open with everything the user typed
       return;
     }
-    toast.show(editing ? 'Transaction updated.' : 'Transaction added.');
+    toast.show(editing ? 'The transaction was updated.' : 'The transaction was added.');
     close();
   };
 

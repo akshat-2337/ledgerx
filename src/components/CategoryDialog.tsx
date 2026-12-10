@@ -62,7 +62,7 @@ export function CategoryDialog({ category, onClose, fallbackFocus }: Props) {
                   <span className="cat-tx-title wrap-any">{t.title}</span>
                   <span className="cat-tx-meta wrap-any">
                     <time dateTime={t.transactionDate}>{formatDisplayDate(t.transactionDate)}</time>
-                    <span aria-hidden="true"> · </span>
+                    {', '}
                     <span className="dir-tag">{t.direction}</span> {t.counterparty}
                   </span>
                 </div>

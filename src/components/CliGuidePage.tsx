@@ -166,9 +166,6 @@ export function CliGuidePage() {
     <div className="page cli-page">
       <section className="panel panel-enter cli-hero" aria-labelledby="cli-title">
         <div className="cli-hero-text">
-          <p className="cli-eyebrow">
-            <Icon name="terminal" size={18} /> LedgerX CLI
-          </p>
           <h1 id="cli-title" ref={heading} tabIndex={-1} className="page-title">
             LedgerX in your terminal
           </h1>
@@ -177,7 +174,7 @@ export function CliGuidePage() {
             keyboard, or as one-line commands you can put in a script.
           </p>
           <ul className="cli-chips" aria-label="Requirements">
-            <li>Windows 10 or 11 · cmd</li>
+            <li>Windows 10 or 11 with cmd</li>
             <li>Node.js 24+</li>
             <li>Works offline</li>
             <li>No account</li>
@@ -297,7 +294,7 @@ export function CliGuidePage() {
               </span>
             </li>
             <li>
-              <Icon name="arrowRight" size={20} />
+              <Icon name="terminal" size={20} />
               <span>In cmd, import that file. Drag it onto the window to paste its path.</span>
             </li>
           </ol>

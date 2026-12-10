@@ -54,7 +54,7 @@ export function Sidebar({ id, view, collapsed, open, inert, onNavigate, onOpenPr
           <li data-tooltip="AI Insights — coming soon">
             {/* Deliberately inert: no handler, no navigation, announced as disabled. */}
             <button type="button" className="nav-item nav-disabled" aria-disabled="true">
-              <Icon name="sparkles" />
+              <Icon name="bulb" />
               <span className="nav-label">
                 AI Insights <span className="badge">Coming soon</span>
               </span>

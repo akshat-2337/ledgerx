@@ -61,7 +61,7 @@ export const AnalyticsTransactions = forwardRef<HTMLElement, Props>(function Ana
         )}
       </div>
       <p className="drill-totals" aria-live="polite">
-        <strong>{rows.length}</strong> matching {rows.length === 1 ? 'record' : 'records'} ·{' '}
+        <strong>{rows.length}</strong> matching {rows.length === 1 ? 'record' : 'records'},{' '}
         {flow ? (
           <>
             received <strong>{formatMoney(received, currency)}</strong>, spent <strong>{formatMoney(spent, currency)}</strong>

@@ -59,7 +59,7 @@ describe('Stage 2: acceptance scenarios through the UI', () => {
 
     await addTx(user, { title: 'Monthly allowance', amount: '5000', direction: 'FROM', counterparty: 'Parent', category: 'miscellaneous' });
     expect(balance()).toBe('₹5,000.00');
-    expect(await screen.findByText('Transaction added.')).toBeInTheDocument();
+    expect(await screen.findByText('The transaction was added.')).toBeInTheDocument();
 
     await addTx(user, { title: 'Lunch', amount: '200', direction: 'TO', counterparty: 'Canteen', category: 'food' });
     expect(balance()).toBe('₹4,800.00');
@@ -100,9 +100,9 @@ describe('Stage 2: table', () => {
 
     const rows = screen.getAllByRole('row').slice(1);
     const text = rows.map((r) => within(r).getAllByRole('cell').map((c) => c.textContent?.replace(/\s+/g, ' ').trim()));
-    expect(text[0]).toEqual(['1', expect.stringContaining('Monthly allowance'), '+₹5,000.00', 'FROM · Parent', '🎒 Miscellaneous']);
-    expect(text[1]).toEqual(['2', expect.stringContaining('Lunch at canteen'), '−₹120.00', 'TO · Campus Canteen', '🍔 Food']);
-    expect(text[2]).toEqual(['3', expect.stringContaining('Bus pass'), '−₹900.50', 'TO · City Transit', '🚌 Travel']);
+    expect(text[0]).toEqual(['1', expect.stringContaining('Monthly allowance'), '+₹5,000.00', 'FROM Parent', '🎒 Miscellaneous']);
+    expect(text[1]).toEqual(['2', expect.stringContaining('Lunch at canteen'), '−₹120.00', 'TO Campus Canteen', '🍔 Food']);
+    expect(text[2]).toEqual(['3', expect.stringContaining('Bus pass'), '−₹900.50', 'TO City Transit', '🚌 Travel']);
   });
 
   it('opening a row reveals details with edit/delete without adding a column', async () => {
@@ -194,7 +194,7 @@ describe('Stage 2: add form validation & persistence behaviour', () => {
     expect(within(d).getByLabelText(/transaction title/i)).toHaveValue('Snack');
     expect(within(d).getByLabelText(/^amount/i)).toHaveValue('40');
     expect(balance()).toBe('₹0.00'); // no success reported, nothing applied
-    expect(screen.queryByText('Transaction added.')).toBeNull();
+    expect(screen.queryByText('The transaction was added.')).toBeNull();
 
     await user.click(within(d).getByRole('button', { name: /^add transaction$/i }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -320,7 +320,7 @@ describe('Stage 2: delete', () => {
     expect(rows).toHaveLength(1);
     expect(within(rows[0]!).getAllByRole('cell')[0]).toHaveTextContent('1');
     expect((await repo.load()).transactions.map((t) => t.id)).toEqual(['one']);
-    expect(await screen.findByText('Transaction deleted.')).toBeInTheDocument();
+    expect(await screen.findByText('The transaction was deleted.')).toBeInTheDocument();
   });
 
   it('deleting the last transaction shows the empty state again', async () => {
@@ -368,6 +368,6 @@ describe('Stage 2: profile', () => {
 
     expect(screen.getByText('Asha', { selector: 'strong' })).toBeInTheDocument();
     expect(document.querySelector('.nav-profile .avatar')).toHaveTextContent('🦊');
-    expect(await screen.findByText('Profile updated.')).toBeInTheDocument();
+    expect(await screen.findByText('Your profile was updated.')).toBeInTheDocument();
   });
 });

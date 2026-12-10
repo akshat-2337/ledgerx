@@ -129,7 +129,7 @@ export function CategoryBreakdown({ analysis, currency, interactive, onDrill, sc
           <dt>Largest purchase</dt>
           <dd className="wrap-any">
             {s.largestPurchase
-              ? `${formatMoney(s.largestPurchase.amount, currency)} · ${s.largestPurchase.title} · ${s.largestPurchase.counterparty} · ${formatDisplayDate(s.largestPurchase.date)}`
+              ? `${formatMoney(s.largestPurchase.amount, currency)} for ${s.largestPurchase.title}, to ${s.largestPurchase.counterparty} on ${formatDisplayDate(s.largestPurchase.date)}`
               : EM_DASH}
           </dd>
         </div>

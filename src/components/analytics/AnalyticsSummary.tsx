@@ -25,7 +25,7 @@ export function AnalyticsSummary({ analysis, currency, filtered }: Props) {
     {
       label: 'Net cash flow',
       value: formatMoney(s.net, currency, { plus: true }),
-      sub: `Received − spent${scope ? ' · Selected categories' : ''}; excludes opening balance`,
+      sub: `Received − spent${scope ? ' in selected categories' : ''}; excludes opening balance`,
       testId: 'net',
     },
     { label: 'Purchases', value: String(s.purchaseCount), sub: scope, testId: 'count' },

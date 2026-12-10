@@ -77,7 +77,7 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Props) {
                     <span className="dir-tag" data-direction={t.direction}>
                       {t.direction}
                     </span>{' '}
-                    <span aria-hidden="true">·</span> {t.counterparty}
+                    {t.counterparty}
                   </td>
                   <td>
                     {cat.emoji ? (

@@ -33,7 +33,7 @@ export function ConfirmDeleteDialog({ transaction: t, onClose, fallbackFocus }: 
       setError(res.error);
       return;
     }
-    toast.show('Transaction deleted.');
+    toast.show('The transaction was deleted.');
     close();
   };
 

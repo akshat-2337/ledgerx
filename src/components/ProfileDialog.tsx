@@ -43,7 +43,7 @@ export function ProfileDialog({ onClose, fallbackFocus }: Props) {
       setFormError(res.error);
       return;
     }
-    toast.show('Profile updated.');
+    toast.show('Your profile was updated.');
     close();
   };
 

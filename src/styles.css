@@ -4,12 +4,12 @@
   --font-head: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
   --font-body: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
 
-  --bg: #f6f5f2;
+  --bg: #f4f5f7;
   --surface: #ffffff;
-  --surface-2: #efeee9;
+  --surface-2: #eceef2;
   --ink: #1b1b1f;
   --ink-2: #5a5a64;
-  --border: #e2e0da;
+  --border: #dfe2e7;
   --focus: #2457e6;
   --shadow: 0 1px 2px rgb(27 27 31 / 6%), 0 6px 20px rgb(27 27 31 / 6%);
   --shadow-lg: 0 20px 60px rgb(27 27 31 / 22%);
@@ -30,7 +30,7 @@
   --pos-fg: #0d5226;
   --neg-line: #d64545;
   --neg-fg: #8a1818;
-  --zero-line: #b9b6ad;
+  --zero-line: #b3b7bf;
 
   --ok-fg: #0d5226;
   --err-fg: #a31d1d;
@@ -603,13 +603,11 @@ textarea {
   justify-items: start;
 }
 
-.eyebrow {
+.panel-label {
   display: block;
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   opacity: 0.85;
 }
 
@@ -2048,11 +2046,11 @@ select.input {
 }
 
 .stat-card[data-tone='up'] {
-  border-left: 4px solid var(--neg-line);
+  border-color: var(--neg-line);
 }
 
 .stat-card[data-tone='down'] {
-  border-left: 4px solid var(--pos-line);
+  border-color: var(--pos-line);
 }
 
 .analytics-content {
@@ -2354,24 +2352,6 @@ select.input {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: clamp(20px, 3vw, 36px);
   align-items: center;
-}
-
-.cli-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.cli-eyebrow svg {
-  color: var(--accent);
 }
 
 .cli-lead {

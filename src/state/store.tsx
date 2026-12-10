@@ -92,7 +92,7 @@ export function StoreProvider({ repository, children }: { repository: Repository
     };
   }, [repository, loadAttempt]);
 
-  // Another tab changed the data: quietly adopt it. Never leaves a half-applied state because
+  // Another tab changed the data: silently adopt it. Never leaves a half-applied state because
   // each load is a single consistent read.
   useEffect(() => {
     if (status !== 'ready' || !repository.subscribe) return;

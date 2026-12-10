@@ -53,5 +53,5 @@ export function describeDrill(result: AnalyticsResult, drill: DrillKey | null): 
   if (drill.cp !== undefined) parts.push(a.counterparties.find((c) => c.key === drill.cp)?.label ?? 'Counterparty');
   if (drill.wd !== undefined) parts.push(`${a.weekdays[drill.wd]?.label ?? ''}s`);
   if (drill.bucket !== undefined) parts.push(bucketText(a, drill.bucket));
-  return `${drill.flow ? 'Money in and out' : 'Purchases'}: ${parts.join(' · ')}`;
+  return `${drill.flow ? 'Money in and out' : 'Purchases'}: ${parts.join(', ')}`;
 }

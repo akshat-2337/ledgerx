@@ -54,7 +54,7 @@ export function readThemeTokens(root: HTMLElement = document.documentElement): T
     surface: v('--surface', '#ffffff'),
     ink,
     muted: v('--ink-2', '#5a5a64'),
-    grid: v('--border', '#e2e0da'),
+    grid: v('--border', '#dfe2e7'),
     accentLine: ink,
     received: v('--pos-line', '#2f9e5b'),
     spent: v('--neg-line', '#d64545'),

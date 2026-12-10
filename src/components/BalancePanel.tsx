@@ -40,7 +40,7 @@ export function BalanceView({
     <section className="balance-panel panel-enter" data-state={state} aria-labelledby="balance-label">
       <div className="balance-head">
         <div>
-          <h2 id="balance-label" className="eyebrow">
+          <h2 id="balance-label" className="panel-label">
             Current balance
           </h2>
           <p className="balance-amount" style={{ '--len': amountText.length } as CSSProperties}>
@@ -49,7 +49,7 @@ export function BalanceView({
         </div>
         <div className="balance-side">
           <p className="month-label">
-            <span className="eyebrow">Spending month</span>
+            <span className="panel-label">Spending month</span>
             <time dateTime={month}>{monthLabel}</time>
           </p>
           {onChooseCategories && (
@@ -126,7 +126,7 @@ export function BalancePanel() {
   const [choosing, setChoosing] = useState(false);
 
   if (status === 'loading') {
-    // No balance is rendered until real data is known, so a wrong figure can never flash.
+    // No balance is rendered until stored data is known, so a wrong figure can never flash.
     return (
       <section className="balance-panel balance-loading" aria-busy="true" aria-label="Loading your balance">
         <div className="skeleton skeleton-label" />
@@ -146,7 +146,7 @@ export function BalancePanel() {
   if (status === 'error' || derived.error) {
     return (
       <section className="balance-panel" data-state="error" role="alert">
-        <h2 className="eyebrow">Current balance</h2>
+        <h2 className="panel-label">Current balance</h2>
         <p className="error-text">
           {loadError ?? 'Your stored amounts are too large to total safely. Export your data and review the values.'}
         </p>

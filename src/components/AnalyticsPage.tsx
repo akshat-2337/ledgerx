@@ -147,7 +147,7 @@ export default function AnalyticsPage({ host, filters, onFiltersChange }: Props)
 
   const a = result?.analysis ?? null;
   const rangeError = view.error?.code === 'invalid-range' ? view.error.message : null;
-  const scope = result?.range ? `${formatRange(result.range.start, result.range.end)} · ${categoryScopeText(result)}` : '';
+  const scope = result?.range ? `${formatRange(result.range.start, result.range.end)} (${categoryScopeText(result)})` : '';
   const interactive = fresh;
   const setGranularity = (g: Granularity) => onFiltersChange({ ...filters, granularity: g });
 
@@ -225,7 +225,7 @@ export default function AnalyticsPage({ host, filters, onFiltersChange }: Props)
                       <span className="cat-dot cat-dot-lg" style={{ background: c.color }} aria-hidden="true" />
                       <span className="legend-label wrap-any">{c.label}</span>
                       <span className="legend-amount">
-                        {formatMoney(c.spent, currency)} · {c.sharePct === null ? '—' : formatPct(c.sharePct)}
+                        {formatMoney(c.spent, currency)} ({c.sharePct === null ? '—' : formatPct(c.sharePct)})
                       </span>
                       <span className="sr-only">, show purchases</span>
                     </button>
@@ -319,7 +319,7 @@ export default function AnalyticsPage({ host, filters, onFiltersChange }: Props)
           />
           <ChartCard
             title="Money received vs spent"
-            scope={result.filtered ? `${scope} · Selected categories only` : scope}
+            scope={result.filtered ? `${scope}, selected categories only` : scope}
             spec={charts.cashFlow}
             table={a.tables.cashFlow}
             currency={currency}

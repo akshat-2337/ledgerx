@@ -1,5 +1,7 @@
 # LedgerX
 
+**🔗 Live app: [ledgerxfinance.vercel.app](https://ledgerxfinance.vercel.app)**
+
 **Know where your money actually goes.** LedgerX is a private money tracker that runs entirely in your browser. You don't need an account, there's no server, and your data never leaves your device.
 
 LedgerX is made for students and young adults who want quick answers to three questions:
@@ -44,6 +46,8 @@ You record money coming in and going out. LedgerX works out your balance, shows 
 ---
 
 ## Quick start
+
+To use LedgerX without installing anything, open [ledgerxfinance.vercel.app](https://ledgerxfinance.vercel.app). To run it locally, read on.
 
 You need **Node.js 24** or newer. For the Python tests you also need **Python 3.10+** on your `PATH` (as `python3` or `python`). Nothing has to be `pip install`ed: the analytics engine uses only the standard library. You don't need Python to run or build the app, because the browser gets its own copy of Python through Pyodide.
 
@@ -367,7 +371,7 @@ npm run typecheck
 | Build | Vite |
 | Storage | IndexedDB (built into the browser) |
 | Styling | Plain CSS with custom properties that drive theme and category colours |
-| Fonts | Space Grotesk, IBM Plex Sans, Bricolage Grotesque, Instrument Serif, all bundled locally through Fontsource |
+| Fonts | Space Grotesk, IBM Plex Sans, Bricolage Grotesque, all bundled locally through Fontsource |
 | Excel | ExcelJS (loaded on demand) |
 | Analytics engine | Python standard library on Pyodide 314.0.8, in a Web Worker (loaded on demand) |
 | Charts | Plotly.js basic bundle 4.3.1: scatter, bar and pie only (loaded on demand) |
